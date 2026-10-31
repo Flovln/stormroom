@@ -1,0 +1,80 @@
+# Log: Monthly fee invoicing
+
+Append-only. `D<n>` = decision, `R<n>` = agent run.
+
+- 2026-10-31 D1 [step 0] Repos involved → billing-service (services/billing)
+- 2026-10-31 D2 [step 0] Area in billing-service → the whole service
+- 2026-10-31 D3 [step 0] Brownfield or greenfield → greenfield (no existing code, no archaeologist)
+- 2026-10-31 R1 stormer/business · 18.5k tok: 48 event rows, 36 questions
+- 2026-10-31 R2 stormer/edge · 20.2k tok: 98 events, 36 questions
+- 2026-10-31 R3 modeler/timeline · 69.1k tok: 28 events, 24 commands, 19 policies, 7 read models; gate 1 with 8 questions
+- 2026-10-31 D4 [timeline] Q1 How long is the grace period between the due date and an invoice becoming overdue? → 5 days
+- 2026-10-31 D5 [timeline] Q2 How is the 2% late fee charged, given an issued invoice is never edited? → A separate invoice for the fee
+- 2026-10-31 D6 [timeline] Q3 Can an invoice be paid in several partial payments? → Yes, payments reduce the outstanding amount until it reaches zero
+- 2026-10-31 D7 [timeline] Q4 What happens to the invoice when a direct debit collection fails? → Retry the collection automatically (Retry once after 2 days. If it fails again, the customer pays manually and the normal overdue rule applies)
+- 2026-10-31 D8 [timeline] Q5 Can Billing Admin start a billing run again or retry a failed account? Whichever applies, an account must never be invoiced twice for the same month. → Both
+- 2026-10-31 D9 [timeline] Q6 What happens to an account when the Tax Service is unavailable during the run? The board assumes tax lines are added before issue, since an issued invoice is never edited. → Hold the account as not processed and retry later
+- 2026-10-31 D10 [timeline] Q7 When a dispute is open at 30 days overdue, is the handover to the Collections Agency paused too? → deferred to Product
+- 2026-10-31 D11 [timeline] Q8 Is setting up and cancelling direct debit mandates part of this feature? The board assumes billing only reads the mandate state at the due date. → No, billing only reads the mandate state from the Direct Debit Provider
+- 2026-10-31 R4 modeler/design · 80.9k tok: 4 aggregates, 19 invariants, 1 context; gate 2 with 8 questions
+- 2026-10-31 D12 [design] Q9 Partial payments are allowed (D6). What happens when a payment exceeds the outstanding amount, for example a bank transfer of 120 on an invoice with 100 outstanding? → Refund the excess to the customer's account
+- 2026-10-31 D13 [design] Q10 A credit note on a partly paid invoice: what is refunded? Example: invoice of 100, 60 paid, credit note of 50. → The credit clears the outstanding amount first, the rest is refunded (40 cleared, 10 refunded)
+- 2026-10-31 D14 [design] Q11 The late fee is charged on a separate invoice (D5). Which rules does that invoice follow? → The normal rules, but it never gets a late fee of its own
+- 2026-10-31 D15 [design] Q12 Invoice numbers are sequential per legal entity. Does Brightwater invoice business accounts from one legal entity or several? → One legal entity for all business accounts
+- 2026-10-31 D16 [design] Q13 An account held because the Tax Service was unavailable is retried later (D9). Who retries it? → Both
+- 2026-10-31 D17 [design] Q14 The glossary defines an Invoice as monthly, for one billing month. Is the late fee invoice (D5) an Invoice, or a term of its own? → An Invoice: widen the glossary definition to cover late fee invoices
+- 2026-10-31 D18 [design] Q15 The dispute pause spans Dispute and Invoice. Keep Dispute as its own aggregate, or move it inside Invoice? → Keep Dispute as its own aggregate, paused through POL17 and POL19
+- 2026-10-31 D19 [design] Q16 One invoice per business account and billing month spans Account Billing and Invoice. Where is it enforced? → Account Billing issues the invoice once, and Invoice rejects a second one for the same account and month
+- 2026-10-31 R5 modeler/slice · 108.4k tok: 22 slices (14 READY, 8 NOT READY), 43 rules; gate 3 with 8 questions
+- 2026-10-31 R6 challenger/slice · 90.2k tok: 30 findings (2 blocking, 13 major, 15 minor); 15 added to gate 3
+- 2026-10-31 D20 [slice] Q17 How is an account opened or closed during the billing month billed? Example: Harbour Bakery closes its account on 15 September, before the run of 1 October. → The plan fee prorated by the days it was active, plus its usage
+- 2026-10-31 D21 [slice] Q18 A dispute is rejected after the invoice became overdue during the pause. What happens to the late fee and to the reminders that fell during the pause? Example: overdue on 20 Oct, dispute open from 18 Oct to 30 Oct. → The late fee is applied on rejection, and only the reminders still ahead are sent (3 Nov)
+- 2026-10-31 D22 [slice] Q19 A dispute on some lines is upheld while other lines are still owed. Do reminders and the late fee resume for what remains? Example: invoice of 41.14 overdue, dispute on the 6.00 line upheld, 35.14 still outstanding. → Yes, they resume for the remaining outstanding amount
+- 2026-10-31 D23 [slice] Q20 While a dispute is open, is the direct debit still collected on the due date? Example: active mandate, dispute on the 6.00 line opened on 5 Oct, due date 15 Oct, 41.14 outstanding. → No, the collection waits until the dispute is resolved
+- 2026-10-31 D24 [slice] Q21 Can the Account Owner open a second dispute on the same invoice within the 30 days? → Yes, once the previous dispute is resolved
+- 2026-10-31 D25 [slice] Q22 The late fee invoice follows the normal rules (D14). Does it carry tax lines from the Tax Service, like a monthly invoice? → Yes, tax lines are added before it is issued, and a Tax Service outage holds it
+- 2026-10-31 D26 [slice] Q23 Can an invoice already handed to the Collections Agency be written off, and is the agency told? → Yes, and billing tells the Collections Agency to stop
+- 2026-10-31 D27 [slice] Q24 Does a credit note carry its own number? → Yes, from its own sequence, separate from invoices
+- 2026-10-31 D28 [slice] F1 Blocking: EV4 Account Billing Failed means both 'failed, processed' and 'held for tax lines, not processed'. POL5 reacts to EV4, so a run completes when its last account is held, against R7.E2. → Accept fix
+- 2026-10-31 D29 [slice] F2 Blocking: a payment can arrive when nothing is outstanding (direct debit collected after an in-app payment or a full credit note, a transfer quoting a paid invoice, a repeated report). AGG3.3 refuses it, but the money has arrived. D12 refunds any excess, yet Scope leaves out 'duplicate payment refund'. → Accept fix
+- 2026-10-31 D30 [slice] F3 Account Billing never learns that its account was invoiced (EV6 belongs to Invoice), so AGG2.1 and AGG2.4 cannot be enforced inside it. POL5 also counts EV6 from late fee invoices. → Accept fix
+- 2026-10-31 D31 [slice] F4 AGG1 is 'one per billing month', but AGG1.2 treats a re-run as a second run. AGG1.1 ('the month that just ended') also forbids re-running September after 1 Nov. → Accept fix (No extra question: Billing Admin can restart the run of any past month; accounts already invoiced are skipped)
+- 2026-10-31 D32 [slice] F5 CMD10 Pay Invoice In App goes straight to the Payments System. No aggregate decides before the money is taken, so R13.E2 cannot be enforced and nothing caps the amount at the outstanding amount. → Accept fix
+- 2026-10-31 D33 [slice] F6 No aggregate owns an incoming bank transfer. Nothing records that a transfer 'leaves the list' (R18.E1), or stops one transfer being recorded twice or against two invoices. → Accept fix
+- 2026-10-31 D34 [slice] F7 No slice covers PRD §5.7.2, Billing Admin searching invoices by number, account or status. S16 starts from RM4 but never asserts the search. → Accept fix
+- 2026-10-31 D35 [slice] F8 S3 asserts failed and held accounts (R6.E1, R6.E2, R7.E2), but EV4 is produced only in S21, which depends on S3. → Accept fix
+- 2026-10-31 D36 [slice] F9 After the second failed collection, the Account Owner is not told. A customer relying on the mandate becomes overdue and gets the late fee unaware (PRD §2). S22 has no visible outcome: RM2 shows no collection status. → Accept fix (Answer: yes, the Account Owner is notified after the second failed collection)
+- 2026-10-31 D37 [slice] F10 The Account Owner is never told a dispute's outcome (EV26, EV27), or about a credit note or a refund (EV22, EV23, EV30). After a rejection the late fee may apply at once (Q18) without warning. → Accept fix (Answer: yes, a notice for a dispute upheld or rejected, a credit note and a refund)
+- 2026-10-31 D38 [slice] F11 'Refunded to the customer's account' is ambiguous. A Customer holds several business accounts and may have paid by direct debit from another bank, so the refund destination cannot be specified. → Accept fix (Answer: refunds are paid to the invoiced business account)
+- 2026-10-31 D39 [slice] F12 A dispute can be opened after the late fee was charged (overdue at day 19 after issue, dispute window to day 30). Is the late fee corrected when the dispute is upheld? → Accept fix (Answer: yes, the late fee share of the upheld amount is credited on the late fee invoice (1.00 in the example))
+- 2026-10-31 D40 [slice] F13 No rule says how the 2% late fee is rounded: 2% of 21.14 = 0.4228. R21.E1 avoids the case by using 200.00. → Accept fix (Answer: to the cent, half up (21.14 gives 0.42))
+- 2026-10-31 D41 [slice] F14 An invoice cleared by a payment plus a partial credit note (20.00 paid, 21.14 credited) has no terminal event, and the Invoice List has no status precedence (overdue and disputed at once, partly credited, paid then credited). → Accept fix (Answer: one Invoice Settled event whenever the outstanding amount reaches zero; list status precedence disputed, then overdue, then issued; a settled invoice shows paid or credited)
+- 2026-10-31 D42 [slice] F15 After the handover, nothing covers a direct payment, a credit note, or the agency recovering the money. The agency is never told to stop, and an invoice the agency recovers has no terminal outcome. Q23 covers only write-off. → Accept fix (Answer: yes, billing records money recovered by the agency and tells it to stop when the invoice is paid, credited or written off)
+- 2026-10-31 R7 modeler/finalize · 182.8k tok: D20–D42 applied; 28 slices (25 READY, 3 BLOCKED); Product gate 4 with 8 questions
+- 2026-10-31 D43 [product] Q7 When a dispute is still open at 30 days overdue, is the handover to the Collections Agency paused too? Example: BW-000140 issued 1 Oct, overdue 20 Oct, disputed 25 Oct, dispute still open on 19 Nov. → Yes, the handover waits until the dispute is resolved
+- 2026-10-31 D44 [product] Q25 An invoice is settled partly by payments and partly by credit notes. Which status does the Invoice List show? Example: BW-000124, 41.14: 20.00 paid on 5 Oct, then a credit note of 21.14 on 8 Oct. → Whichever cleared the last of the outstanding amount
+- 2026-10-31 D45 [product] Q31 When an account opens or closes during the billing month (D20), which days count as active? Example: plan fee 30.00, account closed on 15 September. → Both the opening and the closing day count (15 days, 15.00)
+- 2026-10-31 D46 [product] Q26 Can the Finance Controller write off an invoice that is not yet overdue? → No, only an overdue invoice
+- 2026-10-31 D47 [product] Q27 A direct debit collection is requested but not yet reported when the grace period ends. Is the invoice marked overdue? Example: BW-000124 due 15 Oct, first collection failed, retried 17 Oct, the provider has not reported by 20 Oct. → No, the overdue mark waits for the provider's report
+- 2026-10-31 D48 [product] Q28 Does an open dispute expire or escalate when Billing Admin does not resolve it? → It is escalated after a set number of days (Escalated to the Finance Controller after 10 business days)
+- 2026-10-31 D49 [product] Q29 At what time of day, in UTC, are the due-date collection requested and the invoice marked overdue? Example: BW-000124 due 15 Oct, overdue on 20 Oct, paid on 20 Oct at 10:00 UTC. → At the end of the day, 23:59 UTC: the payment at 10:00 is on time
+- 2026-10-31 D50 [product] Q30 Does one direct debit mandate cover all the business accounts of a Customer, or one business account? → Each business account has its own mandate
+- 2026-10-31 R8 modeler/finalize · 120.8k tok: D43–D50 applied; 29 slices (28 READY, 1 BLOCKED: S29); Product gate 5 with 2 questions
+- 2026-10-31 R9 planner/draft · 156.2k tok: tech plan DRAFT, 29 slices, 5 spikes; gate 6 with 8 questions
+- 2026-10-31 D51 [plan] Q34 How are the aggregates stored and the read models built? → State-stored aggregates in a relational database, transactional outbox, append-only event log for audit, read models projected from the outbox
+- 2026-10-31 D52 [plan] Q35 How do the time-based steps fire (run start, due-date collection, collection retry, overdue, reminders, handover, tax retries, escalation)? → Periodic deadline sweeps that query invoice state, each deciding as of its scheduled instant
+- 2026-10-31 D53 [plan] Q36 How does billing-service exchange messages with the Direct Debit Provider, Payments System and Collections Agency? → Mixed: whatever each provider offers, behind one gateway per provider
+- 2026-10-31 D54 [plan] Q37 Who builds the Account Owner web screens and the Billing Admin and Finance Controller screens? → billing-service exposes APIs only, screens are planned separately in the existing web app and admin console
+- 2026-10-31 D55 [plan] Q38 How is a pilot account kept from being charged by both the legacy month-end deduction and the invoice? → One per-account enrolment flag in the bank's feature flag service, read by both the billing run and the legacy deduction, plus a reconciliation alert
+- 2026-10-31 D56 [plan] Q39 How are invoice and credit note numbers allocated? → Gapless: a counter row locked in the issuing transaction
+- 2026-10-31 D57 [plan] Q40 How does billing chase a direct debit collection the provider has not reported, since the invoice cannot become overdue meanwhile? → Query the provider's collection status daily from 2 days after the request, alert operations after 5 days unreported
+- 2026-10-31 D58 [plan] Q41 At what interval are accounts and late fees held for tax lines retried while the Tax Service is unavailable? → Exponential backoff from 1 minute, capped at 15 minutes
+- 2026-10-31 D59 [plan] P3 Review section 3: Architecture → Approve
+- 2026-10-31 D60 [plan] P4 Review section 4: End-to-end flow → Approve
+- 2026-10-31 D61 [plan] P5 Review section 5: Contracts and data → Approve
+- 2026-10-31 D62 [plan] P6 Review section 6: Non-functional requirements → Approve
+- 2026-10-31 D63 [plan] P7 Review section 7: Rollout → Approve
+- 2026-10-31 D64 [plan] P9 Review section 9: Risks and spikes → Approve
+- 2026-10-31 D65 [plan] P10 Review section 10: Delivery plan → Approve
+- 2026-10-31 D66 [plan] P11 Review section 11: Slice briefs → Approve
+- 2026-10-31 R10 planner/finalize · 74.7k tok: plan READY v2, TD5–TD12 applied, 29 slices (v0 13, v0.1 8, v1 7, later 1), 5 spikes open
