@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadConfig, validate, ConfigError, DEFAULTS, SCHEMA_VERSION } from '../plugins/stormroom/app/lib/config.mjs';
+import { loadConfig, validate, ConfigError, DEFAULTS, SCHEMA_VERSION, INTEGRATION_SLOTS } from '../plugins/stormroom/app/lib/config.mjs';
 
 function sandbox() {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stormroom-')));
@@ -105,4 +105,12 @@ test('an invalid file throws a ConfigError naming the file', () => {
     s.write('.stormroom/config.json', { app: { port: 1 } });
     assert.throws(() => loadConfig({ cwd: s.dir, env: {}, home: s.home }), /app\.port/);
   } finally { s.clean(); }
+});
+
+test('integrations map known slots to skill names', () => {
+  assert.deepEqual(validate({ integrations: { prdReview: 'mattpocock-skills:grilling' } }), []);
+  const problems = validate({ integrations: { prdReview: '', teleport: 'x' } });
+  assert.equal(problems.length, 2);
+  assert.ok(problems[0].includes('must name a skill'));
+  assert.ok(problems[1].includes(INTEGRATION_SLOTS.join(', ')));
 });

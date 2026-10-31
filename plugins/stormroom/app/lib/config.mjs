@@ -11,6 +11,7 @@ export const SCHEMA_VERSION = 1;
 export const CONFIG_DIR = '.stormroom';
 export const CONFIG_FILE = 'config.json';
 export const DEFAULTS = { discoveryRoot: 'docs/discovery', port: 4848 };
+export const INTEGRATION_SLOTS = ['prdReview', 'domainDocs', 'productQuestions', 'implementation'];
 
 const REPO_NAME = /^[a-z0-9][a-z0-9._-]*$/i;
 
@@ -72,6 +73,15 @@ export function validate(raw) {
     problems.push('guidelines must be an array of skill names');
   }
   if (raw.connectors !== undefined && !isObject(raw.connectors)) problems.push('connectors must be an object');
+  if (raw.integrations !== undefined) {
+    if (!isObject(raw.integrations)) problems.push('integrations must be an object');
+    else {
+      for (const [slot, skill] of Object.entries(raw.integrations)) {
+        if (!INTEGRATION_SLOTS.includes(slot)) problems.push(`integrations.${slot} is not a slot (${INTEGRATION_SLOTS.join(', ')})`);
+        else if (typeof skill !== 'string' || !skill.trim()) problems.push(`integrations.${slot} must name a skill`);
+      }
+    }
+  }
   return problems;
 }
 
@@ -109,5 +119,6 @@ export function loadConfig({ cwd = process.cwd(), env = process.env, home = os.h
     repos: (raw.repos || []).map((r) => ({ name: r.name, path: resolve(r.path), description: r.description || '', hints: r.hints || '' })),
     guidelines: raw.guidelines || [],
     connectors: raw.connectors || {},
+    integrations: raw.integrations || {},
   };
 }
