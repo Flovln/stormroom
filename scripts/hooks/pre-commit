@@ -8,4 +8,4 @@ if [[ $email != *@users.noreply.github.com ]]; then
   exit 1
 fi
 
-exec "$(git rev-parse --show-toplevel)/scripts/check.sh"
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh" --staged
