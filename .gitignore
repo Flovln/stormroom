@@ -6,3 +6,9 @@ node_modules/
 coverage/
 test-results/
 playwright-report/
+
+# Generated per run by stormroom (machine-specific or transient)
+work/settings.json
+work/.heartbeat
+work/inbox.json
+*.tmp
