@@ -1,0 +1,14 @@
+{
+  "name": "stormroom",
+  "description": "Simulated Event Storming for Claude Code.",
+  "owner": {
+    "name": "Florent Violin"
+  },
+  "plugins": [
+    {
+      "name": "stormroom",
+      "source": "./plugins/stormroom",
+      "description": "Agents explore, model and challenge a feature from its PRD; you answer the gates in a local app."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "stormroom",
+  "version": "0.1.0",
+  "description": "Simulated Event Storming for Claude Code: agents explore, model and challenge a feature from its PRD, you answer the gates in a local app, and get a shared glossary, a domain model and ready slices.",
+  "author": {
+    "name": "Florent Violin",
+    "url": "https://github.com/Flovln"
+  },
+  "homepage": "https://github.com/Flovln/stormroom",
+  "repository": "https://github.com/Flovln/stormroom",
+  "license": "MIT",
+  "keywords": ["event-storming", "ddd", "domain-modeling", "planning", "skills", "agents"]
+}
