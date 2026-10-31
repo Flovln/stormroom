@@ -10,6 +10,10 @@
   "scripts": {
     "test": "node --test",
     "check": "scripts/check.sh",
-    "demo": "cd examples/online-bank && node ../../plugins/stormroom/app/server.mjs"
+    "demo": "cd examples/online-bank && node ../../plugins/stormroom/app/server.mjs",
+    "e2e": "node e2e/ui.smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
   }
 }
