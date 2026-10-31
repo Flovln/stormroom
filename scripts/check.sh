@@ -60,8 +60,12 @@ check_tests() {
     echo "note: node not found, tests skipped" >&2
     return 0
   fi
-  local out
+  local out f
   out=$(node --test 2>&1) || fail $'unit tests failed:\n'"$out"
+  # The UI modules run in the browser, which CI does not start: at least parse them.
+  for f in plugins/stormroom/app/public/js/*.js; do
+    out=$(node --check "$f" 2>&1) || fail "syntax error in $f:"$'\n'"$out"
+  done
 }
 
 check_generic
