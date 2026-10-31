@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "markdown",
+  "name": "Markdown",
+  "kind": "tracker",
+  "status": "example",
+  "container": {
+    "label": "folder",
+    "placeholder": "folder name, for example invoicing-v0",
+    "refPatterns": ["^(?<key>[a-z0-9][a-z0-9-]*)$"]
+  },
+  "item": {
+    "label": "story",
+    "keyPattern": "^[a-z0-9-]+/\\d{3}-[a-z0-9-]+\\.md$"
+  },
+  "config": {
+    "root": "Folder for exported stories, relative to the project (default: stories)"
+  },
+  "capabilities": {
+    "readContainer": { "tools": ["Read", "Glob"] },
+    "listChildren": { "tools": ["Glob"] },
+    "createItem": { "tools": ["Write"] },
+    "linkBlocks": { "tools": ["Edit"] },
+    "comment": { "tools": ["Write", "Edit"] }
+  },
+  "adapter": "adapter.md"
+}
