@@ -65,6 +65,8 @@ Run the Gate procedure of the storm skill (`../storm/SKILL.md`). A note on a car
 2. Link each story to the stories it depends on (`linkBlocks`, or its fallback).
 3. When `C1` says Post, add plan sections 1–10 condensed to the decisions, architecture, end-to-end flow, contracts, NFRs, rollout, risks and delivery order, as one comment on the container, under the Standalone content rules (the plan itself carries IDs and the session's name: strip them, state each decision as a fact).
 
+4. Remove this gate's answers file from `Pending decisions` in the board's Status (none left: `none`): publish decisions need no modeler run.
+
 Done when every selected slice has a key on its Tracking line and every dependency is linked or written into the description.
 
 Close with a table `Slice | Key | Summary | Blocked by`, the container key, and any capability that was skipped.
