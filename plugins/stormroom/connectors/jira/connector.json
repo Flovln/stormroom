@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "jira",
+  "name": "Jira",
+  "kind": "tracker",
+  "status": "tested",
+  "container": {
+    "label": "epic",
+    "placeholder": "EPIC-KEY or Jira link",
+    "uppercase": true,
+    "refPatterns": [
+      "^(?<key>[A-Z][A-Z0-9]+-\\d+)$",
+      "/(?:browse|issues|epics)/(?<key>[A-Z][A-Z0-9]+-\\d+)",
+      "[?&]selectedIssue=(?<key>[A-Z][A-Z0-9]+-\\d+)"
+    ]
+  },
+  "item": {
+    "label": "story",
+    "keyPattern": "^[A-Z][A-Z0-9]+-\\d+$",
+    "url": "https://{site}/browse/{key}"
+  },
+  "config": {
+    "site": "Jira Cloud site, for example your-org.atlassian.net"
+  },
+  "capabilities": {
+    "readContainer": { "tools": ["getJiraIssue"] },
+    "listChildren": { "tools": ["searchJiraIssuesUsingJql"] },
+    "createItem": { "tools": ["createJiraIssue", "getJiraProjectIssueTypesMetadata", "getJiraIssueTypeMetaWithFields", "editJiraIssue"] },
+    "linkBlocks": { "tools": ["createIssueLink"], "fallback": "Append 'Blocked by: <keys>' to the description" },
+    "comment": { "tools": ["addCommentToJiraIssue"] }
+  },
+  "adapter": "adapter.md"
+}
