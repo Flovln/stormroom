@@ -169,15 +169,22 @@ export async function loadPreview(q) {
   }
 }
 
+// A brief's Tracking line: "<Tracker>: <key> · OpenSpec: <repo>:<change>", with "–" for nothing yet.
 export function planTracking(plan) {
   const map = new Map();
   for (const m of (plan || '').matchAll(/^### (S\d+)\b[\s\S]*?^- \*\*Tracking:\*\*(.*)$/gm)) {
-    const jira = m[2].match(/Jira:\s*([A-Z][A-Z0-9]+-\d+)/)?.[1];
-    const openspec = m[2].match(/OpenSpec:\s*([^·]+?)\s*(?:·|$)/)?.[1];
-    map.set(m[1], { jira, openspec: openspec && openspec !== '–' && openspec !== '-' ? openspec : '' });
+    const entries = m[2].split('·').map((e) => e.match(/^\s*([^:]+?):\s*(.+?)\s*$/)).filter((e) => e && !/^[–-]$/.test(e[2]));
+    map.set(m[1], {
+      items: entries.filter((e) => e[1] !== 'OpenSpec').map((e) => ({ tracker: e[1], key: e[2] })),
+      openspec: entries.find((e) => e[1] === 'OpenSpec')?.[2] || '',
+    });
   }
   return map;
 }
-export const jiraLink = (key) => state.data?.jiraUrl
-  ? `<a class="jira" href="${esc(state.data.jiraUrl)}/browse/${esc(key)}" target="_blank" rel="noopener">${esc(key)}</a>`
-  : `<span class="jira">${esc(key)}</span>`;
+export function trackerLink({ tracker, key }) {
+  const c = state.data?.connectors?.find((x) => x.name.toLowerCase() === tracker.toLowerCase());
+  const url = c?.itemUrl?.replace('{key}', encodeURIComponent(key));
+  return url
+    ? `<a class="tracker-key" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(tracker)}">${esc(key)}</a>`
+    : `<span class="tracker-key" title="${esc(tracker)}">${esc(key)}</span>`;
+}

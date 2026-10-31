@@ -52,6 +52,12 @@ try {
     check(await page.locator('#drawer').isVisible(), 'an ID chip opens the side panel');
   } else check(false, 'slices view has an ID chip');
 
+  check((await page.locator('section.view[data-view="slices"] .tracker-key').count()) >= 3, 'slices show the published story keys');
+
+  await page.click('#nav [data-view="workflow"]');
+  const wf = await page.locator('section.view[data-view="workflow"]').innerText();
+  check(wf.includes('Publish the stories to Jira') && wf.includes('Publish the stories to Markdown'), 'workflow offers one publish step per connector');
+
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.slice(0, 3).join(' | ')}` : ''}`);
   await browser.close();
 } finally {

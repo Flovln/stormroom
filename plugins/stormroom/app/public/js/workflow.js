@@ -25,7 +25,8 @@ export function workflowModel() {
   const planGate = g && g.step === 'plan';
   const tracking = planTracking(plan);
   const briefs = plan ? splitPlan(plan).briefs : [];
-  const withJira = briefs.filter((b) => tracking.get(b.id)?.jira).length;
+  const publishedTo = (name) => briefs.filter((b) => tracking.get(b.id)?.items.some((i) => i.tracker.toLowerCase() === name.toLowerCase())).length;
+  const published = briefs.filter((b) => tracking.get(b.id)?.items.length).length;
   const withSpec = briefs.filter((b) => tracking.get(b.id)?.openspec).length;
   const sections = plan ? splitPlan(plan).sections : [];
   let reviewDone = 0;
@@ -52,10 +53,15 @@ export function workflowModel() {
 
   const ready = planStatus === 'READY';
   if (scenario !== 'local') {
-    add('Deliver · Claude Tag', { id: 'jira', title: 'Create the Jira stories', cmdTemplate: `/stormroom:publish ${slug} jira {EPIC}`, input: { key: 'epic', placeholder: 'EPIC-KEY or Jira link', pattern: '^[A-Z][A-Z0-9]+-\\d+$' },
-      status: !ready ? 'blocked' : briefs.length && withJira === briefs.length ? 'done' : withJira ? 'doing' : g?.step === 'publish' ? 'turn' : 'todo',
-      detail: ready ? `${withJira}/${briefs.length} stories created` : 'Needs a READY plan', run: ready && withJira < briefs.length, link: 'slices' });
-    add('Deliver · Claude Tag', { id: 'tag', title: 'Implement each story in Claude Tag', manual: true, status: withJira ? manual('tag') : 'blocked',
+    const plural = (w) => (/[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`);
+    for (const c of state.data?.connectors || []) {
+      const n = publishedTo(c.name);
+      add('Deliver · Tracker', { id: `publish-${c.id}`, title: `Publish the ${plural(c.itemLabel)} to ${c.name}`, cmdTemplate: `/stormroom:publish ${slug} ${c.id} {REF}`,
+        input: { key: 'ref', placeholder: c.placeholder, label: c.containerLabel, connector: c.id },
+        status: !ready ? 'blocked' : briefs.length && n === briefs.length ? 'done' : n ? 'doing' : g?.step === 'publish' ? 'turn' : 'todo',
+        detail: ready ? `${n}/${briefs.length} ${plural(c.itemLabel)} published` : 'Needs a READY plan', run: ready && n < briefs.length, link: 'slices' });
+    }
+    add('Deliver · Claude Tag', { id: 'tag', title: 'Implement each story in Claude Tag', manual: true, status: published ? manual('tag') : 'blocked',
       detail: 'Per story: /opsx:propose from the story, then Superpowers or /opsx:apply' });
   }
   if (scenario !== 'tag') {
@@ -90,7 +96,7 @@ export function renderWorkflow() {
     const parts = [];
     if (it.link) parts.push(`<button data-go="${esc(it.link)}">Open</button>`);
     if (it.manual && it.status !== 'blocked') parts.push(`<button data-manual="${esc(it.id)}">${it.status === 'done' ? 'Undo' : 'Mark done'}</button>`);
-    if (it.input && it.run) parts.push(`<input data-input="${esc(it.id)}" placeholder="${esc(it.input.placeholder)}" value="${esc(wfGet(`input:${it.id}`, ''))}">`, runBtn(it, ''));
+    if (it.input && it.run) parts.push(`<input data-input="${esc(it.id)}" data-connector="${esc(it.input.connector || '')}" placeholder="${esc(it.input.placeholder)}" value="${esc(wfGet(`input:${it.id}`, ''))}">`, runBtn(it, ''));
     else if (it.run && it.cmd) parts.push(runBtn(it, it.cmd));
     return parts.join('');
   };
@@ -109,25 +115,21 @@ export function renderWorkflow() {
         <span class="wf-ico" title="${label[it.status]}">${icon[it.status]}</span>
         <div><div class="wf-title">${esc(it.title)} <span class="muted small">· ${label[it.status]}</span></div>
           ${it.detail ? `<div class="wf-detail">${rich(it.detail)}</div>` : ''}
-          ${it.cmd ? `<span class="wf-cmd">${esc(it.cmd)}</span>` : it.cmdTemplate ? `<span class="wf-cmd">${esc(it.cmdTemplate.replace('{EPIC}', '<EPIC-KEY>'))}</span>` : ''}</div>
+          ${it.cmd ? `<span class="wf-cmd">${esc(it.cmd)}</span>` : it.cmdTemplate ? `<span class="wf-cmd">${esc(it.cmdTemplate.replace('{REF}', `<${it.input?.label || 'reference'}>`))}</span>` : ''}</div>
         <div class="wf-act">${act(it)}</div>
         ${it.rows?.length ? `<div class="wf-sub">${it.rows.map((r) => `<div class="wf-row"><span class="ref ref-s">${esc(r.id)}</span><span class="grow">${esc(r.title.slice(0, 70))}${r.title.length > 70 ? '…' : ''}${r.extra ? ` <span class="muted small">· ${esc(r.extra)}</span>` : ''}</span>
           <span class="muted small">${r.done ? '✓ seeded' : 'to do'}</span><button class="${r.done ? '' : 'run'}" data-run="${esc(r.cmd)}" data-item="openspec">${requested?.cmd === r.cmd ? 'Sent ✓' : r.label}</button></div>`).join('')}</div>` : ''}
       </div>`).join('')}</div>`).join('')}`;
 }
 
-// Accepts a key (proj-123) or a Jira link (/browse/PROJ-123, ?selectedIssue=PROJ-123); a bare board URL has no key.
-export function epicKey(text) {
-  const raw = (text || '').trim();
-  const KEY = /^[A-Z][A-Z0-9]+-\d+$/;
-  if (KEY.test(raw.toUpperCase())) return raw.toUpperCase();
-  try {
-    const u = new URL(raw);
-    const sel = (u.searchParams.get('selectedIssue') || '').toUpperCase();
-    if (KEY.test(sel)) return sel;
-    const m = u.pathname.match(/\/(?:browse|issues|epics)\/([A-Za-z][A-Za-z0-9]+-\d+)/);
-    if (m) return m[1].toUpperCase();
-  } catch {}
+// The container key a key or link names, by the connector's own patterns (the server's ref command
+// does the same); null for text that names none, such as a bare Jira board link.
+export function parseRef(connector, text) {
+  const raw = String(text || '').trim();
+  for (const p of connector?.refPatterns || []) {
+    const m = new RegExp(p, 'i').exec(raw);
+    if (m?.groups?.key) return connector.uppercase ? m.groups.key.toUpperCase() : m.groups.key;
+  }
   return null;
 }
 
@@ -159,10 +161,10 @@ export function init() {
       let cmd = b.dataset.run;
       if (b.dataset.template) {
         const input = b.parentElement.querySelector('input');
-        const v = epicKey(input?.value);
+        const v = parseRef(state.data?.connectors?.find((c) => c.id === input?.dataset.connector), input?.value);
         if (!v) { input?.focus(); input && (input.style.borderColor = 'var(--hot)'); return; }
         wfSet(`input:${b.dataset.item}`, v);
-        cmd = b.dataset.template.replace('{EPIC}', v);
+        cmd = b.dataset.template.replace('{REF}', v);
       }
       runCommand(cmd);
     }

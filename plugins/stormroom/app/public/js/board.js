@@ -1,5 +1,5 @@
 import { $, esc, state } from './core.js';
-import { jiraLink, planTracking } from './doc.js';
+import { planTracking, trackerLink } from './doc.js';
 import { rich } from './overview.js';
 
 export function sectionOf(md, title) {
@@ -62,7 +62,7 @@ export function renderSlices(md) {
     const meta = [repos, `${s.rules.length} rule${s.rules.length === 1 ? '' : 's'}`,
       depends && !/^none\b/i.test(depends) ? `after ${depends}` : '', s.reason.length > 90 ? `${s.reason.slice(0, 88)}…` : s.reason].filter(Boolean).join(' · ');
     const track = tracking.get(s.id) || {};
-    const keys = `${track.jira ? ` ${jiraLink(track.jira)}` : ''}${track.openspec ? ` <span class="muted small">OpenSpec: ${esc(track.openspec)}</span>` : ''}`;
+    const keys = `${(track.items || []).map((i) => ` ${trackerLink(i)}`).join('')}${track.openspec ? ` <span class="muted small">OpenSpec: ${esc(track.openspec)}</span>` : ''}`;
     return `<details class="slice" data-id="${esc(s.id)}" ${open.has(s.id) ? 'open' : ''}>
       <summary><span class="sid">${esc(s.id)}</span><span class="status ${statusClass(s.status)}">${esc(s.status)}</span>
         <span class="stitle">${rich(s.title)}${keys}</span><span class="smeta">${rich(meta)}</span></summary>
