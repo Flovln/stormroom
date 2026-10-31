@@ -35,6 +35,8 @@ The tracker is read by people and agents who have no access to the Event Stormin
 
 # Step 1: Load
 
+Resume: when a `publish` gate for this connector has its answers file and the drafts exist, skip to Step 3.
+
 1. Read the plan's Status line: `READY`, or `DRAFT` only when the user confirms.
 2. Slices: those named in the arguments, else every brief whose Tracking line has no `<connector name>:` entry, in the section 10 order.
 3. Unless `--dry-run`: read the container (`readContainer`) and note what the adapter asks you to note (required fields, how items attach to the container). List its existing items (`listChildren`) and match their summaries to the selected slices, so nothing is created twice.
