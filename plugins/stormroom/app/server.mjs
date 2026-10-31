@@ -30,6 +30,16 @@ const PORT = CONFIG.port;
 const HOST = '127.0.0.1';
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
 const connectors = () => listConnectors(path.dirname(APP_DIR), CONFIG.baseDir);
+const PUBLIC_DIR = path.join(APP_DIR, 'public');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
+
+// Files of the UI, from public/ only.
+function staticFile(pathname) {
+  const file = path.resolve(PUBLIC_DIR, `.${pathname === '/' ? '/index.html' : pathname}`);
+  const type = TYPES[path.extname(file)];
+  if (!file.startsWith(`${PUBLIC_DIR}${path.sep}`) || !type || !fs.existsSync(file) || !fs.statSync(file).isFile()) return null;
+  return { body: fs.readFileSync(file), type };
+}
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const STATUSES = new Set(['answered', 'product', 'skipped']);
 const JIRA_SITE = CONFIG.connectors.jira?.site;
@@ -378,8 +388,9 @@ function serve() {
       const { pathname } = new URL(req.url, `http://${HOST}`);
       const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
 
-      if (req.method === 'GET' && pathname === '/') {
-        return send(res, 200, fs.readFileSync(path.join(APP_DIR, 'index.html')), 'text/html; charset=utf-8');
+      if (req.method === 'GET' && !pathname.startsWith('/api/')) {
+        const file = staticFile(pathname);
+        if (file) return send(res, 200, file.body, file.type);
       }
       if (pathname === '/api/health') return json(res, 200, { ok: true, root: ROOT });
       if (pathname === '/api/features') return json(res, 200, listFeatures());

@@ -1,0 +1,33 @@
+import { init as initGate } from './gate.js';
+import { init as initPlan } from './plan.js';
+import { init as initComments } from './comments.js';
+import { init as initLayout } from './layout.js';
+import { init as initSession } from './session.js';
+import { init as initWorkflow } from './workflow.js';
+import { init as initOverview } from './overview.js';
+import { init as initDrawer } from './drawer.js';
+import { init as initViews } from './views.js';
+import { init as initViewer } from './viewer.js';
+import { init as initRefresh } from './refresh.js';
+import { $, gate, parseHash, showView, state } from './core.js';
+import { loadFeatures, select } from './gate.js';
+
+initGate();
+initPlan();
+initComments();
+initLayout();
+initSession();
+initWorkflow();
+initOverview();
+initDrawer();
+initViews();
+initViewer();
+initRefresh();
+
+const features = await loadFeatures();
+const wanted = parseHash();
+const start = features.find((f) => f.slug === wanted.slug) || features.find((f) => f.openGate) || features[0];
+state.view = wanted.view || (start?.openGate ? 'gate' : 'overview');
+showView(state.view, false);
+if (start) select(start.slug);
+else $('#gate').innerHTML = '<div class="panel"><h2>No boards yet</h2><p>Start a session with <code>/stormroom:storm &lt;feature&gt; &lt;prd&gt;</code>.</p></div>';

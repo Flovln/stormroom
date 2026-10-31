@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormroom</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav id="nav" aria-label="Sections">
+  <div class="brand"><h1>Event Storming</h1><select id="feature" aria-label="Feature"></select></div>
+  <div class="navg">Now</div>
+  <button class="navi" data-view="gate"><span class="ico" id="gateIco">◎</span>Session<span class="meta" id="navGate"></span></button>
+  <button class="navi" data-view="chat"><span class="ico">✉</span>Chat<span class="meta" id="navChat"></span></button>
+  <button class="navi" data-view="workflow"><span class="ico">✦</span>Workflow<span class="meta" id="navWorkflow"></span></button>
+  <div class="navg">Event Storming</div>
+  <button class="navi" data-view="overview"><span class="ico">◷</span>Overview<span class="meta" id="overviewCount"></span></button>
+  <div class="navsteps" id="navSteps"></div>
+  <button class="navi" data-view="timeline"><span class="ico">⟶</span>Timeline<span class="meta" id="boardCount"></span></button>
+  <button class="navi" data-view="slices"><span class="ico">▤</span>Slices<span class="meta" id="sliceCount"></span></button>
+  <button class="navi" data-view="questions"><span class="ico">?</span>Open questions<span class="meta" id="questionsCount"></span></button>
+  <button class="navi" data-view="glossary"><span class="ico">Aa</span>Glossary<span class="meta" id="glossaryCount"></span></button>
+  <div class="navg">Technical plan</div>
+  <button class="navi" data-view="plan"><span class="ico">◇</span>Plan review<span class="meta" id="planCount"></span></button>
+  <div class="navg">Delivery</div>
+  <button class="navi" data-view="log"><span class="ico">≡</span>Log &amp; tokens<span class="meta" id="logCount"></span></button>
+</nav>
+<main>
+  <section class="view" data-view="gate">
+    <div id="sessionCard"></div>
+    <div class="gatebar" id="gatebar"><h2 style="margin:0;font-size:20px" id="badge">Gate</h2><div class="bar" aria-hidden="true"><div id="bar"></div></div><span id="progressText"></span></div>
+    <div id="gate"></div>
+  </section>
+  <section class="view" data-view="chat" id="chatView">
+    <div class="vhead"><h2>Chat</h2><span class="muted small">Talk to the connected Claude Code session about this feature.</span></div>
+    <div class="scard chatcard">
+      <div class="chat" id="chatList"></div>
+      <div class="compose">
+        <textarea id="compose" placeholder="Ask Claude, clarify, or give an instruction…"></textarea>
+        <div class="row">
+          <button data-quick="What changed?">What changed?</button><button data-quick="What's next?">What's next?</button><button data-quick="Explain the last decision">Explain the last decision</button>
+          <span class="grow"></span><span class="muted small" id="chatHint"></span><button class="primary" id="chatSend">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="view" data-view="workflow">
+    <div class="vhead"><h2>Workflow</h2><span class="muted small">Everything from Event Storming to delivery. Run sends the command to the connected Claude Code session.</span></div>
+    <div id="workflow"></div>
+  </section>
+  <section class="view" data-view="overview"><div class="vhead"><h2>Board overview</h2></div><div class="overview" id="overview"></div></section>
+  <section class="view" data-view="timeline"><div class="vhead"><h2>Timeline</h2><span class="muted small">Click a diagram to zoom</span></div><div id="timeline"></div></section>
+  <section class="view" data-view="slices">
+    <div class="vhead"><h2>Slices</h2></div>
+    <div class="tools"><div class="counts" id="sliceStatuses" style="margin:0"></div><button id="graphToggle" style="margin-left:auto">Show dependency graph</button></div>
+    <div id="sliceGraph" hidden></div>
+    <div id="slices"></div>
+  </section>
+  <section class="view" data-view="questions"><div class="vhead"><h2>Open questions</h2></div><div class="inner" id="questions"></div></section>
+  <section class="view" data-view="glossary"><div class="vhead"><h2>Glossary</h2></div>
+    <div class="inner"><div class="tools"><input type="search" id="glossarySearch" placeholder="Search terms, definitions, synonyms…"></div><div id="glossary"></div></div></section>
+  <section class="view" data-view="plan">
+    <div class="vhead"><h2 id="planTitle">Technical plan</h2><span class="muted small" id="planSub"></span>
+      <span style="flex:1"></span>
+      <span class="ctl">Notes <span class="seg" id="notesMode"><button data-nmode="hide">Hide</button><button data-nmode="show">Show</button></span></span>
+      <span class="ctl">Wide tables <span class="seg" id="tableMode"><button data-tmode="cards">Cards</button><button data-tmode="scroll">Scroll</button></span></span>
+      <button class="cmd" id="planFocus" style="font:inherit;font-size:13px;padding:4px 12px">◨ Hide outline</button>
+      <button class="cmd" id="copyConfluence" style="font:inherit;font-size:13px;padding:4px 12px">Copy for Confluence</button></div>
+    <div class="plan-stats" id="planStats"></div>
+    <div class="plan-layout"><aside class="toc" id="planToc"></aside><div><div id="plan"></div><div class="plan-foot" id="planFoot" hidden></div></div></div>
+  </section>
+  <section class="view" data-view="log"><div class="vhead"><h2>Log &amp; tokens</h2></div><div class="inner" id="log"></div></section>
+</main>
+<button id="selComment">💬 Comment</button>
+<aside id="drawer" aria-label="Reference">
+  <div class="dhead"><button id="dback" aria-label="Back">←</button><span id="dtitle"></span><span class="spacer"></span><button id="dclose" aria-label="Close">✕</button></div>
+  <div id="dbody"></div>
+</aside>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Diagram viewer">
+  <div class="vbar">
+    <strong id="vtitle"></strong>
+    <span class="hint">Pinch or ⌘ + scroll to zoom · scroll or drag to pan · <kbd>Esc</kbd> to close</span>
+    <span class="spacer"></span>
+    <button data-z="out" aria-label="Zoom out">−</button><span id="vzoom">100%</span><button data-z="in" aria-label="Zoom in">+</button>
+    <button data-z="fit">Fit</button><button data-z="close" aria-label="Close">✕</button>
+  </div>
+  <div id="stage"><div id="canvas"></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
