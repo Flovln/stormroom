@@ -36,4 +36,5 @@ For a plan drafted without the engineering guidelines. Spawn `planner` with step
 1. Spawn `planner` with step `finalize` and the same paths.
 2. Close with: plan status, slice count with releases, open spikes, and the next commands:
    - **Local (scenario 1):** `/stormroom:to-openspec <feature> <slice>` per slice, or your own planning workflow on a slice brief.
+   - **Implementation integration**, when set (settings.md, Integrations): its command on a slice brief.
    - **Tracker or Claude Tag (scenario 2):** `/stormroom:publish <feature> <connector> <container>`, for example `jira PROJ-123` or `markdown <folder>`.

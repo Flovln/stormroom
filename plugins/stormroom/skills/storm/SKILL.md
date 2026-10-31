@@ -58,6 +58,7 @@ Applies to you and to every brief you write. Terse and direct: tables and bullet
    - every step `DONE`: rerun `finalize` when the Product gate has been answered; otherwise ask which step to reopen, log it, and rerun from there.
 2. Otherwise create the board from `templates/` (`board.md`, `log.md`) plus an empty `work/`, and the shared glossary from `templates/glossary.md` if it doesn't exist yet. Record the PRD path in Status, or save pasted text as `prd.md`. Without a PRD, stop and ask for one: a file path, or pasted text.
 3. Read the PRD once. Ask in one AskUserQuestion: the repos involved (propose those in the settings' `repos`, and any the PRD points to), the services, packages or folders in each (propose them from the PRD and the repo descriptions), and per repo whether existing code is relevant (brownfield) or the work is new (greenfield). Log the answers and fill Repos in Status with each repo's name, absolute path and areas. Write the settings to `work/settings.json` for the agents (settings.md, Resolve).
+4. When the `prdReview` integration is set (settings.md, Integrations), run it on the PRD before Step 1. When it changes the PRD, log each change as a decision.
 
 **Repos change.** When a decision or a `modeler` reply adds a repo or an area, update Repos in Status and, for brownfield code, run that repo's `archaeologist` before the next `modeler` run.
 
@@ -77,7 +78,7 @@ Applies to you and to every brief you write. Terse and direct: tables and bullet
 
 # Step 4: Finalize
 
-`modeler` with step `finalize`. It writes a Product gate (`step` `product`) holding the questions still owned by Product, if any. Don't wait on it: close with the slices `READY` and `BLOCKED`, the Product gate link, and the next command, `/stormroom:plan <feature>`.
+`modeler` with step `finalize`. It writes a Product gate (`step` `product`) holding the questions still owned by Product, if any. Then run the `domainDocs` integration when it is set, with the glossary and the board. Don't wait on the Product gate: close with the slices `READY` and `BLOCKED`, the Product gate link (and the `productQuestions` integration as a way to send those questions, when it is set), and the next command, `/stormroom:plan <feature>`.
 
 Say `idle` with that closing summary, then listen (channel.md). The user enters Product's answers in the app whenever they arrive, then reruns this command, or asks in the app; resume reruns `finalize`.
 
