@@ -3,6 +3,9 @@
 // No dependencies. Usage:
 //   node server.mjs                                  serve the app (default http://127.0.0.1:4848)
 //   node server.mjs config                           print the resolved configuration as JSON
+//   node server.mjs connectors                       list connectors (bundled and project) with any problems
+//   node server.mjs ref <connector> <key-or-link>    print the container key a reference names, or fail
+//   node server.mjs leaks <file>                     list lines that would leak session vocabulary or local IDs
 //   node server.mjs record <feature> <file>          record answers from a JSON file (terminal fallback)
 //   node server.mjs wait <feature> [gate]            block until the gate's answers or a message from the app arrive
 //   node server.mjs say <feature> <state> <title> [markdown-file]   publish the session state (and a reply) to the app
@@ -12,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, ConfigError } from './lib/config.mjs';
+import { listConnectors, parseRef, findLeaks } from './lib/connectors.mjs';
 
 let CONFIG;
 try {
@@ -25,6 +29,7 @@ const ROOT = CONFIG.discoveryRoot;
 const PORT = CONFIG.port;
 const HOST = '127.0.0.1';
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
+const connectors = () => listConnectors(path.dirname(APP_DIR), CONFIG.baseDir);
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const STATUSES = new Set(['answered', 'product', 'skipped']);
 const JIRA_SITE = CONFIG.connectors.jira?.site;
@@ -429,6 +434,19 @@ function serve() {
 const [command, slug, file, ...rest] = process.argv.slice(2);
 if (command === 'config') {
   console.log(JSON.stringify(CONFIG, null, 2));
+} else if (command === 'connectors') {
+  console.log(JSON.stringify(connectors().map(({ id, manifest, source, dir, problems }) => ({ id, name: manifest?.name, status: manifest?.status, source, dir, problems })), null, 2));
+} else if (command === 'ref') {
+  const c = connectors().find((x) => x.id === slug);
+  if (!c) { console.error(`no connector "${slug}"`); process.exit(1); }
+  if (c.problems.length) { console.error(`connector ${slug}: ${c.problems.join('; ')}`); process.exit(1); }
+  const key = parseRef(c.manifest, file);
+  if (!key) { console.error(`"${file}" names no ${c.manifest.container.label}`); process.exit(1); }
+  console.log(key);
+} else if (command === 'leaks') {
+  const leaks = findLeaks(fs.readFileSync(slug, 'utf8'));
+  for (const l of leaks) console.log(`${l.line}: [${l.match}] ${l.text}`);
+  process.exit(leaks.length ? 1 : 0);
 } else if (command === 'wait') {
   try { waitFor(slug, file); } catch (e) { console.error(`wait failed: ${e.message}`); process.exit(1); }
 } else if (command === 'say') {
