@@ -53,8 +53,20 @@ check_denylist() {
   [[ -z $hits ]] || fail $'matches the local denylist:\n'"$hits"
 }
 
+# Unit tests (Node >= 20, no dependencies). Skipped when checking a commit message only.
+check_tests() {
+  [[ $mode == message ]] && return 0
+  if ! command -v node >/dev/null; then
+    echo "note: node not found, tests skipped" >&2
+    return 0
+  fi
+  local out
+  out=$(node --test 2>&1) || fail $'unit tests failed:\n'"$out"
+}
+
 check_generic
 check_denylist
+check_tests
 
 if [[ $failed -eq 0 ]]; then echo "checks passed"; fi
 exit $failed
