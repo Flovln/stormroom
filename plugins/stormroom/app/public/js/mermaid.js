@@ -2,7 +2,7 @@ import { esc } from './core.js';
 
 export let mermaidLoad;
 export function getMermaid() {
-  mermaidLoad ||= import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
+  mermaidLoad ||= import('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs')
     .then(({ default: mm }) => {
       mm.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true,
         theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default' });
