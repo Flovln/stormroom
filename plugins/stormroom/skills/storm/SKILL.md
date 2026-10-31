@@ -52,7 +52,8 @@ Applies to you and to every brief you write. Terse and direct: tables and bullet
 
 1. Resolve the settings (settings.md) and parse `$ARGUMENTS`. Check the inbox (channel.md, Start). If `board.md` exists, read only its Status section and list `work/`:
    - a `gate-<n>.json` without its `answers-<n>.json`: resume at Gate step 2 for that gate;
-   - otherwise continue at the first step not `DONE`;
+   - a step `AWAITING ANSWERS` whose gate has its answers file (answered after a pause): set it `DONE`;
+   - then continue at the first step not `DONE`;
    - a board from before the gate app (a step `AWAITING ANSWERS`, or every step `DONE` with open questions, and no gate file for them): run `modeler` with step `gate`, then Gate (for a Product gate, print the link without waiting);
    - every step `DONE`: rerun `finalize` when the Product gate has been answered; otherwise ask which step to reopen, log it, and rerun from there.
 2. Otherwise create the board from `templates/` (`board.md`, `log.md`) plus an empty `work/`, and the shared glossary from `templates/glossary.md` if it doesn't exist yet. Record the PRD path in Status, or save pasted text as `prd.md`. Without a PRD, stop and ask for one: a file path, or pasted text.
