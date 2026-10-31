@@ -13,4 +13,4 @@ You keep this session connected to the gate app for one feature. Follow [../stor
 4. Say `idle` with title `Connected` and a one-line message: `Listening. Send a message or press Run in the Workflow view.`
 5. Listen. Handle each message or run request as channel.md says, then listen again, until the user writes `stop`.
 
-Output style: terse. In the terminal, print one line per event (`Running /stormroom:to-jira …`, `Replied in the app.`).
+Output style: terse. In the terminal, print one line per event (`Running /stormroom:publish …`, `Replied in the app.`).

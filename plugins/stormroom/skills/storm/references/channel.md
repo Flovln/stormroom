@@ -37,7 +37,7 @@ After a flow closes, keep listening until the user writes `stop` (in the app or 
 
 ## Run requests
 
-A message that starts with `run:` asks you to run a command, e.g. `run: /stormroom:to-jira <feature> PROJ-123` (the epic may also be a Jira link):
+A message that starts with `run:` asks you to run a command, e.g. `run: /stormroom:publish <feature> jira PROJ-123` (the container may also be a link):
 
 - `/stormroom:<skill> <args>`: read `<plugin>/skills/<skill>/SKILL.md` (`<plugin>` is the plugin root, the folder holding `skills/` and `app/`) and follow it with those arguments, exactly as if the user had typed the command.
 - Any other slash command (`/opsx:continue <change>`, …): invoke it with the Skill tool.

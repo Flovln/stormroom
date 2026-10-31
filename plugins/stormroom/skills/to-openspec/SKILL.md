@@ -17,7 +17,7 @@ Output style: terse and direct, tables and bullets, no preamble or recap. Log de
 
 # Step 1: Readiness
 
-The plan's Status is `READY` and every slice the brief depends on has an OpenSpec change or a Jira key in its Tracking line. Otherwise list what is missing and suggest `/stormroom:plan <feature>`.
+The plan's Status is `READY` and every slice the brief depends on has an OpenSpec change or a tracker key in its Tracking line. Otherwise list what is missing and suggest `/stormroom:plan <feature>`.
 
 # Step 2: Plan the changes
 

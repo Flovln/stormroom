@@ -122,4 +122,4 @@ flowchart LR
 - **Risks and notes:** <…, or none>
 - **Terms:** <term: definition, only those this story uses>
 - **Out of scope:** <…>
-- **Tracking:** Jira: – · OpenSpec: –
+- **Tracking:** –

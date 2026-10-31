@@ -2034,7 +2034,7 @@ function workflowModel() {
   const add = (group, it) => items.push({ group, ...it });
 
   add('Discover', { id: 'storm', title: 'Event Storming session', cmd: `/stormroom:storm ${slug}`,
-    status: stormDone ? 'done' : g && g.step !== 'plan' && g.step !== 'jira' ? 'turn' : steps.some((x) => x !== 'PENDING') ? 'doing' : 'todo',
+    status: stormDone ? 'done' : g && g.step !== 'plan' && g.step !== 'publish' ? 'turn' : steps.some((x) => x !== 'PENDING') ? 'doing' : 'todo',
     detail: steps.length ? `${steps.filter((x) => x === 'DONE').length}/${steps.length} steps done` : 'Not started', run: !stormDone, link: 'overview' });
   add('Discover', { id: 'product', title: 'Product answers', status: !stormDone ? 'blocked' : productOpen ? 'turn' : 'done',
     detail: productOpen ? `${productOpen} question${productOpen === 1 ? '' : 's'} waiting on Product or Design` : 'No open question for Product', link: 'questions' });
@@ -2050,8 +2050,8 @@ function workflowModel() {
 
   const ready = planStatus === 'READY';
   if (scenario !== 'local') {
-    add('Deliver · Claude Tag', { id: 'jira', title: 'Create the Jira stories', cmdTemplate: `/stormroom:to-jira ${slug} {EPIC}`, input: { key: 'epic', placeholder: 'EPIC-KEY or Jira link', pattern: '^[A-Z][A-Z0-9]+-\\d+$' },
-      status: !ready ? 'blocked' : briefs.length && withJira === briefs.length ? 'done' : withJira ? 'doing' : g?.step === 'jira' ? 'turn' : 'todo',
+    add('Deliver · Claude Tag', { id: 'jira', title: 'Create the Jira stories', cmdTemplate: `/stormroom:publish ${slug} jira {EPIC}`, input: { key: 'epic', placeholder: 'EPIC-KEY or Jira link', pattern: '^[A-Z][A-Z0-9]+-\\d+$' },
+      status: !ready ? 'blocked' : briefs.length && withJira === briefs.length ? 'done' : withJira ? 'doing' : g?.step === 'publish' ? 'turn' : 'todo',
       detail: ready ? `${withJira}/${briefs.length} stories created` : 'Needs a READY plan', run: ready && withJira < briefs.length, link: 'slices' });
     add('Deliver · Claude Tag', { id: 'tag', title: 'Implement each story in Claude Tag', manual: true, status: withJira ? manual('tag') : 'blocked',
       detail: 'Per story: /opsx:propose from the story, then Superpowers or /opsx:apply' });
