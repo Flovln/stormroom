@@ -42,8 +42,6 @@ function staticFile(pathname) {
 }
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const STATUSES = new Set(['answered', 'product', 'skipped']);
-const JIRA_SITE = CONFIG.connectors.jira?.site;
-const JIRA_URL = JIRA_SITE ? `https://${String(JIRA_SITE).replace(/^https?:\/\//, '')}` : '';
 const DOC = /^[a-z0-9][a-z0-9._-]*\.md$/i;
 
 class HttpError extends Error {
@@ -264,11 +262,28 @@ function feature(slug) {
     plan: readText(path.join(dir, 'tech-plan.md')),
     session: session(dir),
     comments: readComments(dir),
-    jiraUrl: JIRA_URL,
+    connectors: uiConnectors(),
     gate,
     gateError,
     glossary: glossaryTerms(),
   };
+}
+
+// What the UI needs from each valid connector. The item URL keeps {key}; it is null when a
+// setting it needs (a Jira site, say) is not configured.
+function uiConnectors() {
+  return connectors().filter((c) => !c.problems.length).map(({ manifest: m }) => {
+    const settings = CONFIG.connectors[m.id] || {};
+    let missing = false;
+    const itemUrl = m.item.url?.replace(/\{(\w+)\}/g, (t, k) => {
+      if (k === 'key') return t;
+      if (settings[k]) return String(settings[k]).replace(/^https?:\/\//, '');
+      missing = true;
+      return t;
+    });
+    return { id: m.id, name: m.name, itemLabel: m.item.label, containerLabel: m.container.label, placeholder: m.container.placeholder || '',
+      refPatterns: m.container.refPatterns, uppercase: !!m.container.uppercase, itemUrl: itemUrl && !missing ? itemUrl : null };
+  });
 }
 
 function validateGate(g) {

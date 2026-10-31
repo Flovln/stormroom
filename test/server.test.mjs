@@ -78,6 +78,11 @@ describe('gate app server', () => {
     assert.match(fs.readFileSync(path.join(dir, 'boards/demo/log.md'), 'utf8'), /D1 \[timeline\] Q1 One or two\? → One/);
   });
 
+  test('sends the UI each connector, with no item link until its settings exist', async () => {
+    const { connectors } = JSON.parse((await request('GET', '/api/features/demo')).body);
+    assert.deepEqual(connectors.map((c) => [c.id, c.itemLabel, c.containerLabel, c.itemUrl]), [['jira', 'story', 'epic', null], ['markdown', 'story', 'folder', null]]);
+  });
+
   test('refuses a write that is not JSON', async () => {
     assert.equal((await request('POST', '/api/features/demo/message', { headers: { 'content-type': 'text/plain' }, body: { text: 'hi' } })).status, 415);
   });
