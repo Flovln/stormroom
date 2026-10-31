@@ -25,4 +25,4 @@ Without a configuration file the defaults apply: boards in `docs/discovery` of t
 
 ## Repos
 
-A repo outside the session's directories is unreadable until the user adds it with `/add-dir <path>`. When one is unreadable, say so and how to fix it, carry on with what is readable, and record the gap under Gaps in the board's Status.
+A greenfield repo's `path` may not exist yet; there is no code to read. A repo outside the session's directories is unreadable until the user adds it with `/add-dir <path>`. When one is unreadable, say so and how to fix it, carry on with what is readable, and record the gap under Gaps in the board's Status.
