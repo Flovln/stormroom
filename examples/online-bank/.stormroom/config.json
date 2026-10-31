@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "discoveryRoot": "docs/discovery",
+  "repos": [
+    {
+      "name": "billing-service",
+      "path": "services/billing",
+      "description": "New billing service (greenfield): billing runs, invoices, payments, credit notes, disputes"
+    }
+  ],
+  "guidelines": [],
+  "app": { "port": 4848 },
+  "connectors": {}
+}
