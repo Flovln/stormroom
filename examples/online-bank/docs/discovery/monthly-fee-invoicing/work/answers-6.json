@@ -1,0 +1,119 @@
+{
+  "gate": 6,
+  "step": "plan",
+  "submittedAt": "2026-10-31T20:04:15.625Z",
+  "answers": [
+    {
+      "id": "Q34",
+      "status": "answered",
+      "decision": "D51",
+      "value": "State-stored aggregates in a relational database, transactional outbox, append-only event log for audit, read models projected from the outbox",
+      "choice": 0
+    },
+    {
+      "id": "Q35",
+      "status": "answered",
+      "decision": "D52",
+      "value": "Periodic deadline sweeps that query invoice state, each deciding as of its scheduled instant",
+      "choice": 0
+    },
+    {
+      "id": "Q36",
+      "status": "answered",
+      "decision": "D53",
+      "value": "Mixed: whatever each provider offers, behind one gateway per provider",
+      "choice": 2
+    },
+    {
+      "id": "Q37",
+      "status": "answered",
+      "decision": "D54",
+      "value": "billing-service exposes APIs only, screens are planned separately in the existing web app and admin console",
+      "choice": 0
+    },
+    {
+      "id": "Q38",
+      "status": "answered",
+      "decision": "D55",
+      "value": "One per-account enrolment flag in the bank's feature flag service, read by both the billing run and the legacy deduction, plus a reconciliation alert",
+      "choice": 0
+    },
+    {
+      "id": "Q39",
+      "status": "answered",
+      "decision": "D56",
+      "value": "Gapless: a counter row locked in the issuing transaction",
+      "choice": 0
+    },
+    {
+      "id": "Q40",
+      "status": "answered",
+      "decision": "D57",
+      "value": "Query the provider's collection status daily from 2 days after the request, alert operations after 5 days unreported",
+      "choice": 0
+    },
+    {
+      "id": "Q41",
+      "status": "answered",
+      "decision": "D58",
+      "value": "Exponential backoff from 1 minute, capped at 15 minutes",
+      "choice": 0
+    },
+    {
+      "id": "P3",
+      "status": "answered",
+      "decision": "D59",
+      "value": "Approve",
+      "choice": 0
+    },
+    {
+      "id": "P4",
+      "status": "answered",
+      "decision": "D60",
+      "value": "Approve",
+      "choice": 0
+    },
+    {
+      "id": "P5",
+      "status": "answered",
+      "decision": "D61",
+      "value": "Approve",
+      "choice": 0
+    },
+    {
+      "id": "P6",
+      "status": "answered",
+      "decision": "D62",
+      "value": "Approve",
+      "choice": 0
+    },
+    {
+      "id": "P7",
+      "status": "answered",
+      "decision": "D63",
+      "value": "Approve",
+      "choice": 0
+    },
+    {
+      "id": "P9",
+      "status": "answered",
+      "decision": "D64",
+      "value": "Approve",
+      "choice": 0
+    },
+    {
+      "id": "P10",
+      "status": "answered",
+      "decision": "D65",
+      "value": "Approve",
+      "choice": 0
+    },
+    {
+      "id": "P11",
+      "status": "answered",
+      "decision": "D66",
+      "value": "Approve",
+      "choice": 0
+    }
+  ]
+}

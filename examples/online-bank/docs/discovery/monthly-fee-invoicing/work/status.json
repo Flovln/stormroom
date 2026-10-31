@@ -1,0 +1,6 @@
+{
+  "state": "idle",
+  "title": "Plan READY: 29 slices, 5 spikes",
+  "message": "**Plan READY** (v2): TD5–TD12 applied, all review sections approved.\n\n- Slices: 29 — v0 13 · v0.1 8 · v1 7 (pilot gate) · later 1 (S29 NOT READY, Product Q32, Q33)\n- Open spikes: SP1 (blocks S1), SP2 (S6, S8, S10, S17), SP3 (S7, S11, S22), SP4 (S14, S24), SP5 (v1 pilot)\n\nNext:\n- Local: `/stormroom:to-openspec monthly-fee-invoicing <slice>` per slice\n- Claude Tag: `/stormroom:to-jira monthly-fee-invoicing <EPIC-KEY or Jira link>`",
+  "at": "2026-10-31T20:06:52.366Z"
+}

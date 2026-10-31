@@ -1,0 +1,64 @@
+{
+  "gate": 4,
+  "step": "product",
+  "submittedAt": "2026-10-31T19:45:51.582Z",
+  "answers": [
+    {
+      "id": "Q7",
+      "status": "answered",
+      "decision": "D43",
+      "value": "Yes, the handover waits until the dispute is resolved",
+      "choice": 0
+    },
+    {
+      "id": "Q25",
+      "status": "answered",
+      "decision": "D44",
+      "value": "Whichever cleared the last of the outstanding amount",
+      "choice": 2
+    },
+    {
+      "id": "Q31",
+      "status": "answered",
+      "decision": "D45",
+      "value": "Both the opening and the closing day count (15 days, 15.00)",
+      "choice": 0
+    },
+    {
+      "id": "Q26",
+      "status": "answered",
+      "decision": "D46",
+      "value": "No, only an overdue invoice",
+      "choice": 0
+    },
+    {
+      "id": "Q27",
+      "status": "answered",
+      "decision": "D47",
+      "value": "No, the overdue mark waits for the provider's report",
+      "choice": 1
+    },
+    {
+      "id": "Q28",
+      "status": "answered",
+      "decision": "D48",
+      "value": "It is escalated after a set number of days",
+      "note": "Escalated to the Finance Controller after 10 business days",
+      "choice": 1
+    },
+    {
+      "id": "Q29",
+      "status": "answered",
+      "decision": "D49",
+      "value": "At the end of the day, 23:59 UTC: the payment at 10:00 is on time",
+      "choice": 1
+    },
+    {
+      "id": "Q30",
+      "status": "answered",
+      "decision": "D50",
+      "value": "Each business account has its own mandate",
+      "choice": 1
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "gate": 1,
+  "step": "timeline",
+  "submittedAt": "2026-10-31T19:06:05.512Z",
+  "answers": [
+    {
+      "id": "Q1",
+      "status": "answered",
+      "decision": "D4",
+      "value": "5 days",
+      "choice": 2
+    },
+    {
+      "id": "Q2",
+      "status": "answered",
+      "decision": "D5",
+      "value": "A separate invoice for the fee",
+      "choice": 1
+    },
+    {
+      "id": "Q3",
+      "status": "answered",
+      "decision": "D6",
+      "value": "Yes, payments reduce the outstanding amount until it reaches zero",
+      "choice": 1
+    },
+    {
+      "id": "Q4",
+      "status": "answered",
+      "decision": "D7",
+      "value": "Retry the collection automatically",
+      "note": "Retry once after 2 days. If it fails again, the customer pays manually and the normal overdue rule applies",
+      "choice": 0
+    },
+    {
+      "id": "Q5",
+      "status": "answered",
+      "decision": "D8",
+      "value": "Both",
+      "choice": 2
+    },
+    {
+      "id": "Q6",
+      "status": "answered",
+      "decision": "D9",
+      "value": "Hold the account as not processed and retry later",
+      "choice": 0
+    },
+    {
+      "id": "Q7",
+      "status": "product",
+      "decision": "D10",
+      "value": "deferred to Product"
+    },
+    {
+      "id": "Q8",
+      "status": "answered",
+      "decision": "D11",
+      "value": "No, billing only reads the mandate state from the Direct Debit Provider",
+      "choice": 0
+    }
+  ]
+}

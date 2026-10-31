@@ -1,0 +1,63 @@
+{
+  "gate": 2,
+  "step": "design",
+  "submittedAt": "2026-10-31T19:13:26.181Z",
+  "answers": [
+    {
+      "id": "Q9",
+      "status": "answered",
+      "decision": "D12",
+      "value": "Refund the excess to the customer's account",
+      "choice": 0
+    },
+    {
+      "id": "Q10",
+      "status": "answered",
+      "decision": "D13",
+      "value": "The credit clears the outstanding amount first, the rest is refunded (40 cleared, 10 refunded)",
+      "choice": 0
+    },
+    {
+      "id": "Q11",
+      "status": "answered",
+      "decision": "D14",
+      "value": "The normal rules, but it never gets a late fee of its own",
+      "choice": 1
+    },
+    {
+      "id": "Q12",
+      "status": "answered",
+      "decision": "D15",
+      "value": "One legal entity for all business accounts",
+      "choice": 0
+    },
+    {
+      "id": "Q13",
+      "status": "answered",
+      "decision": "D16",
+      "value": "Both",
+      "choice": 2
+    },
+    {
+      "id": "Q14",
+      "status": "answered",
+      "decision": "D17",
+      "value": "An Invoice: widen the glossary definition to cover late fee invoices",
+      "choice": 0
+    },
+    {
+      "id": "Q15",
+      "status": "answered",
+      "decision": "D18",
+      "value": "Keep Dispute as its own aggregate, paused through POL17 and POL19",
+      "choice": 0
+    },
+    {
+      "id": "Q16",
+      "status": "answered",
+      "decision": "D19",
+      "value": "Account Billing issues the invoice once, and Invoice rejects a second one for the same account and month",
+      "choice": 0
+    }
+  ]
+}

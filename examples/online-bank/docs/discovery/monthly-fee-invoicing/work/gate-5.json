@@ -1,0 +1,28 @@
+{
+  "gate": 5,
+  "step": "product",
+  "title": "Product answers",
+  "summary": [
+    "Applied D43–D50: Q7, Q25, Q26, Q27, Q28, Q29, Q30, Q31 answered; findings F14, F19, F24, F25, F29, F30 closed",
+    "S14 handover, S26 proration and S27 invoice list status now READY",
+    "D48 adds S29 dispute escalation (POL36, CMD35, EV44): NOT READY on Q32 and Q33 below",
+    "29 slices, 64 rules, all in billing-service: 28 READY, 1 NOT READY",
+    "Risk: with D47, a collection the provider never reports keeps its invoice from becoming overdue; the technical plan must chase it",
+    "Risk outside the board: a pilot account could be charged twice, by the legacy deduction and by the invoice (PRD §7)"
+  ],
+  "stats": { "events": 44, "commands": 35, "policies": 36, "aggregates": 5, "invariants": 26, "slices": 29, "rules": 64, "ready": 28, "not ready": 1, "open questions": 2 },
+  "questions": [
+    { "id": "Q32", "kind": "business", "type": "choice", "owner": "Product",
+      "blocks": ["S29", "ACT3", "EV44", "CMD22", "CMD23"],
+      "text": "A dispute still open after 10 business days is escalated to the Finance Controller (D48). What can the Finance Controller then do with it? Example: BW-000124 disputed on 5 Oct, escalated on 19 Oct.",
+      "context": "EV44 Dispute Escalated · RM7 Open Disputes · today only Billing Admin upholds or rejects a dispute (CMD22, CMD23)",
+      "options": ["The Finance Controller upholds or rejects it, in place of Billing Admin", "The Finance Controller only follows up, Billing Admin still resolves it", "Either the Finance Controller or Billing Admin can resolve it"], "recommended": null,
+      "preview": { "file": "board.md", "section": "S29" } },
+    { "id": "Q33", "kind": "business", "type": "choice", "owner": "Product",
+      "blocks": ["S29", "POL36", "AGG4.5"],
+      "text": "Which days count as business days for the 10-day dispute escalation (D48)? Example: a dispute opened on Monday 5 Oct 2026 is escalated on Monday 19 Oct if only weekends are left out.",
+      "context": "POL36 At 10 business days after Invoice Disputed, Escalate Dispute · the billing run and due dates use calendar days in UTC",
+      "options": ["Monday to Friday", "Monday to Friday, except public holidays"], "recommended": null,
+      "preview": { "file": "board.md", "section": "S29" } }
+  ]
+}

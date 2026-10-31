@@ -1,0 +1,176 @@
+{
+  "gate": 3,
+  "step": "slice",
+  "submittedAt": "2026-10-31T19:29:23.836Z",
+  "answers": [
+    {
+      "id": "Q17",
+      "status": "answered",
+      "decision": "D20",
+      "value": "The plan fee prorated by the days it was active, plus its usage",
+      "choice": 1
+    },
+    {
+      "id": "Q18",
+      "status": "answered",
+      "decision": "D21",
+      "value": "The late fee is applied on rejection, and only the reminders still ahead are sent (3 Nov)",
+      "choice": 0
+    },
+    {
+      "id": "Q19",
+      "status": "answered",
+      "decision": "D22",
+      "value": "Yes, they resume for the remaining outstanding amount",
+      "choice": 0
+    },
+    {
+      "id": "Q20",
+      "status": "answered",
+      "decision": "D23",
+      "value": "No, the collection waits until the dispute is resolved",
+      "choice": 2
+    },
+    {
+      "id": "Q21",
+      "status": "answered",
+      "decision": "D24",
+      "value": "Yes, once the previous dispute is resolved",
+      "choice": 1
+    },
+    {
+      "id": "Q22",
+      "status": "answered",
+      "decision": "D25",
+      "value": "Yes, tax lines are added before it is issued, and a Tax Service outage holds it",
+      "choice": 0
+    },
+    {
+      "id": "Q23",
+      "status": "answered",
+      "decision": "D26",
+      "value": "Yes, and billing tells the Collections Agency to stop",
+      "choice": 0
+    },
+    {
+      "id": "Q24",
+      "status": "answered",
+      "decision": "D27",
+      "value": "Yes, from its own sequence, separate from invoices",
+      "choice": 0
+    },
+    {
+      "id": "F1",
+      "status": "answered",
+      "decision": "D28",
+      "value": "Accept fix",
+      "choice": 0
+    },
+    {
+      "id": "F2",
+      "status": "answered",
+      "decision": "D29",
+      "value": "Accept fix",
+      "choice": 0
+    },
+    {
+      "id": "F3",
+      "status": "answered",
+      "decision": "D30",
+      "value": "Accept fix",
+      "choice": 0
+    },
+    {
+      "id": "F4",
+      "status": "answered",
+      "decision": "D31",
+      "value": "Accept fix",
+      "note": "No extra question: Billing Admin can restart the run of any past month; accounts already invoiced are skipped",
+      "choice": 0
+    },
+    {
+      "id": "F5",
+      "status": "answered",
+      "decision": "D32",
+      "value": "Accept fix",
+      "choice": 0
+    },
+    {
+      "id": "F6",
+      "status": "answered",
+      "decision": "D33",
+      "value": "Accept fix",
+      "choice": 0
+    },
+    {
+      "id": "F7",
+      "status": "answered",
+      "decision": "D34",
+      "value": "Accept fix",
+      "choice": 0
+    },
+    {
+      "id": "F8",
+      "status": "answered",
+      "decision": "D35",
+      "value": "Accept fix",
+      "choice": 0
+    },
+    {
+      "id": "F9",
+      "status": "answered",
+      "decision": "D36",
+      "value": "Accept fix",
+      "note": "Answer: yes, the Account Owner is notified after the second failed collection",
+      "choice": 0
+    },
+    {
+      "id": "F10",
+      "status": "answered",
+      "decision": "D37",
+      "value": "Accept fix",
+      "note": "Answer: yes, a notice for a dispute upheld or rejected, a credit note and a refund",
+      "choice": 0
+    },
+    {
+      "id": "F11",
+      "status": "answered",
+      "decision": "D38",
+      "value": "Accept fix",
+      "note": "Answer: refunds are paid to the invoiced business account",
+      "choice": 0
+    },
+    {
+      "id": "F12",
+      "status": "answered",
+      "decision": "D39",
+      "value": "Accept fix",
+      "note": "Answer: yes, the late fee share of the upheld amount is credited on the late fee invoice (1.00 in the example)",
+      "choice": 0
+    },
+    {
+      "id": "F13",
+      "status": "answered",
+      "decision": "D40",
+      "value": "Accept fix",
+      "note": "Answer: to the cent, half up (21.14 gives 0.42)",
+      "choice": 0
+    },
+    {
+      "id": "F14",
+      "status": "answered",
+      "decision": "D41",
+      "value": "Accept fix",
+      "note": "Answer: one Invoice Settled event whenever the outstanding amount reaches zero; list status precedence disputed, then overdue, then issued; a settled invoice shows paid or credited",
+      "choice": 0
+    },
+    {
+      "id": "F15",
+      "status": "answered",
+      "decision": "D42",
+      "value": "Accept fix",
+      "note": "Answer: yes, billing records money recovered by the agency and tells it to stop when the invoice is paid, credited or written off",
+      "choice": 0
+    }
+  ]
+}
