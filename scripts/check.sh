@@ -68,9 +68,18 @@ check_tests() {
   done
 }
 
+# docs/reference.md is generated from the plugin's files and must match them.
+check_docs() {
+  [[ $mode == message ]] && return 0
+  command -v node >/dev/null || return 0
+  local out
+  out=$(node scripts/gen-docs.mjs --check 2>&1) || fail "$out"
+}
+
 check_generic
 check_denylist
 check_tests
+check_docs
 
 if [[ $failed -eq 0 ]]; then echo "checks passed"; fi
 exit $failed
