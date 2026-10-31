@@ -1,0 +1,14 @@
+{
+  "name": "stormroom",
+  "private": true,
+  "description": "Simulated Event Storming for Claude Code. The plugin has no runtime dependencies; this file only wires the dev scripts.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "scripts/check.sh"
+  }
+}
