@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Enforces "type(scope): subject" (72 chars max) and scans the message for private patterns.
+set -euo pipefail
+
+subject="$(head -n1 "$1")"
+types='feat|fix|docs|chore|ci|refactor|test|build|perf|revert'
+
+if [[ $subject =~ ^Merge\  ]]; then exit 0; fi
+
+if ! [[ $subject =~ ^($types)(\([a-z0-9-]+\))?!?:\ .+ ]]; then
+  echo "commit-msg: subject must look like 'type(scope): subject' with type in: ${types//|/, }" >&2
+  exit 1
+fi
+if (( ${#subject} > 72 )); then
+  echo "commit-msg: subject is ${#subject} chars, keep it under 72" >&2
+  exit 1
+fi
+
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh" --message "$1"
