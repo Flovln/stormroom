@@ -382,9 +382,13 @@ function watchBoards() {
 
 function serve() {
   const allowedHosts = new Set([`${HOST}:${PORT}`, `localhost:${PORT}`]);
+  const allowedOrigins = new Set([...allowedHosts].map((h) => `http://${h}`));
   const server = http.createServer(async (req, res) => {
     try {
+      // Only this page may talk to the app: a foreign Host header (DNS rebinding) or a write
+      // from another site's page (cross-site request) is refused.
       if (!allowedHosts.has(req.headers.host)) throw new HttpError(403, 'forbidden host');
+      if (req.method !== 'GET' && req.headers.origin && !allowedOrigins.has(req.headers.origin)) throw new HttpError(403, 'forbidden origin');
       const { pathname } = new URL(req.url, `http://${HOST}`);
       const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
 
