@@ -1,0 +1,35 @@
+{
+  "gate": 7,
+  "step": "publish",
+  "submittedAt": "2026-10-31T20:14:30.477Z",
+  "answers": [
+    {
+      "id": "S1",
+      "status": "answered",
+      "decision": "D68",
+      "value": "Create",
+      "choice": 0
+    },
+    {
+      "id": "S2",
+      "status": "answered",
+      "decision": "D69",
+      "value": "Create",
+      "choice": 0
+    },
+    {
+      "id": "S3",
+      "status": "answered",
+      "decision": "D70",
+      "value": "Create",
+      "choice": 0
+    },
+    {
+      "id": "C1",
+      "status": "answered",
+      "decision": "D71",
+      "value": "Post",
+      "choice": 0
+    }
+  ]
+}

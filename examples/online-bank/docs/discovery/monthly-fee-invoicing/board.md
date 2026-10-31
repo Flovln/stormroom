@@ -9,6 +9,7 @@
 | 3 Slice | DONE |
 | 4 Finalize | DONE |
 | 5 Plan | DONE |
+| 6 Publish (Markdown) | DONE |
 
 - **PRD:** prd.md
 - **Repos:** billing-service (services/billing; whole service; greenfield)

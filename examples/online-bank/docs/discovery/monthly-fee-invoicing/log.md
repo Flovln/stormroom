@@ -78,3 +78,14 @@ Append-only. `D<n>` = decision, `R<n>` = agent run.
 - 2026-10-31 D65 [plan] P10 Review section 10: Delivery plan → Approve
 - 2026-10-31 D66 [plan] P11 Review section 11: Slice briefs → Approve
 - 2026-10-31 R10 planner/finalize · 74.7k tok: plan READY v2, TD5–TD12 applied, 29 slices (v0 13, v0.1 8, v1 7, later 1), 5 spikes open
+- 2026-10-31 R11 publish/jira dry run: 3 story drafts (S1, S2, S3) for BANK-1 in jira-drafts.md, leak check clean, nothing created
+- 2026-10-31 D67 [publish] Connector → markdown; container → invoicing-v0 (stories/invoicing-v0, new folder, no existing stories); slices → S1, S2, S3
+- 2026-10-31 R11 publish/draft: 3 stories drafted (17 criteria), leak check clean; gate 7 with 4 questions
+- 2026-10-31 D68 [publish] S1 Account Owner sees the monthly invoice for the billing month that just ended → Create
+- 2026-10-31 D69 [publish] S2 Billing Admin sees an account with nothing to charge skipped, with no invoice → Create
+- 2026-10-31 D70 [publish] S3 Billing Admin follows a billing run until it completes → Create
+- 2026-10-31 D71 [publish] C1 Post the high-level plan as a comment on invoicing-v0? → Post
+- 2026-10-31 R12 publish/create S1 → Markdown invoicing-v0/001-account-owner-sees-the-monthly-invoice.md (folder invoicing-v0 created with README)
+- 2026-10-31 R13 publish/create S2 → Markdown invoicing-v0/002-billing-admin-sees-an-account-with.md, blocked by 001
+- 2026-10-31 R14 publish/create S3 → Markdown invoicing-v0/003-billing-admin-follows-a-billing-run.md, blocked by 001, 002
+- 2026-10-31 R15 publish/comment: plan overview appended to invoicing-v0/README.md, leak check clean

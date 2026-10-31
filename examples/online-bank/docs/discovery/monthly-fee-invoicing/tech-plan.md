@@ -546,7 +546,7 @@ flowchart LR
 - **Risks and notes:** account data has no confirmed source (SP1). Lays the outbox, dispatcher, scheduler and sequence patterns every slice reuses.
 - **Terms:** Billing Run, Billing Month, Business Account, Plan Fee, Usage Fee, Tax Line, Invoice, Invoice Number, Due Date.
 - **Out of scope:** skipped accounts (S2), proration (S26), run progress (S3), failures and holds (S21), notice (S4), PDF (S5).
-- **Tracking:** Jira: – · OpenSpec: –
+- **Tracking:** Jira: – · OpenSpec: – · Markdown: invoicing-v0/001-account-owner-sees-the-monthly-invoice.md
 
 ### S2: Billing Admin sees an account with nothing to charge skipped, with no invoice
 
@@ -564,7 +564,7 @@ flowchart LR
 - **Risks and notes:** none.
 - **Terms:** Billing Run, Plan Fee, Usage Fee.
 - **Out of scope:** run completion (S3).
-- **Tracking:** Jira: – · OpenSpec: –
+- **Tracking:** Jira: – · OpenSpec: – · Markdown: invoicing-v0/002-billing-admin-sees-an-account-with.md
 
 ### S26: Account Owner of an account opened or closed during the month is charged a prorated plan fee
 
@@ -648,7 +648,7 @@ flowchart LR
 - **Risks and notes:** completion is eventually consistent across Billing Run and Account Billing.
 - **Terms:** Billing Run, Invoice, Late Fee Invoice.
 - **Out of scope:** failed and held accounts (S21).
-- **Tracking:** Jira: – · OpenSpec: –
+- **Tracking:** Jira: – · OpenSpec: – · Markdown: invoicing-v0/003-billing-admin-follows-a-billing-run.md
 
 ### S6: Account Owner pays an invoice in the app and sees it settled
 

@@ -1,6 +1,6 @@
 {
   "state": "idle",
-  "title": "Plan READY: 29 slices, 5 spikes",
-  "message": "**Plan READY** (v2): TD5–TD12 applied, all review sections approved.\n\n- Slices: 29 — v0 13 · v0.1 8 · v1 7 (pilot gate) · later 1 (S29 NOT READY, Product Q32, Q33)\n- Open spikes: SP1 (blocks S1), SP2 (S6, S8, S10, S17), SP3 (S7, S11, S22), SP4 (S14, S24), SP5 (v1 pilot)\n\nNext:\n- Local: `/stormroom:to-openspec monthly-fee-invoicing <slice>` per slice\n- Claude Tag: `/stormroom:to-jira monthly-fee-invoicing <EPIC-KEY or Jira link>`",
-  "at": "2026-10-31T20:06:52.366Z"
+  "title": "3 Markdown stories created in invoicing-v0",
+  "message": "3 Markdown stories created in `stories/invoicing-v0` (folder `invoicing-v0`), plan overview posted to its README.\n\n| Slice | Key | Summary | Blocked by |\n|---|---|---|---|\n| S1 | invoicing-v0/001-account-owner-sees-the-monthly-invoice.md | Account Owner sees the monthly invoice for the billing month that just ended | – |\n| S2 | invoicing-v0/002-billing-admin-sees-an-account-with.md | Billing Admin sees an account with nothing to charge skipped, with no invoice | 001 |\n| S3 | invoicing-v0/003-billing-admin-follows-a-billing-run.md | Billing Admin follows a billing run until it completes | 001, 002 |\n\nNo capability skipped. Tracking lines updated in the plan. Leak check clean.",
+  "at": "2026-10-31T20:16:58.216Z"
 }

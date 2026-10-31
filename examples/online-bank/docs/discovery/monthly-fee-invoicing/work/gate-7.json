@@ -1,0 +1,31 @@
+{
+  "gate": 7,
+  "step": "publish",
+  "title": "Markdown stories",
+  "summary": [
+    "3 stories drafted for folder invoicing-v0 (stories/invoicing-v0, new folder)",
+    "Leak check clean: no session references or local IDs",
+    "No existing stories in the folder: no duplicates"
+  ],
+  "stats": { "stories": 3, "criteria": 17, "duplicates": 0 },
+  "questions": [
+    { "id": "S1", "kind": "model", "type": "choice", "owner": "me", "blocks": [],
+      "text": "Account Owner sees the monthly invoice for the billing month that just ended",
+      "context": "9 criteria · depends on none · billing-service",
+      "options": ["Create", "Skip"], "recommended": 0,
+      "preview": { "file": "markdown-drafts.md", "section": "S1" } },
+    { "id": "S2", "kind": "model", "type": "choice", "owner": "me", "blocks": [],
+      "text": "Billing Admin sees an account with nothing to charge skipped, with no invoice",
+      "context": "2 criteria · depends on S1 · billing-service",
+      "options": ["Create", "Skip"], "recommended": 0,
+      "preview": { "file": "markdown-drafts.md", "section": "S2" } },
+    { "id": "S3", "kind": "model", "type": "choice", "owner": "me", "blocks": [],
+      "text": "Billing Admin follows a billing run until it completes",
+      "context": "6 criteria · depends on S1, S2 · billing-service",
+      "options": ["Create", "Skip"], "recommended": 0,
+      "preview": { "file": "markdown-drafts.md", "section": "S3" } },
+    { "id": "C1", "kind": "model", "type": "choice", "owner": "me", "blocks": [],
+      "text": "Post the high-level plan as a comment on invoicing-v0?",
+      "options": ["Post", "Don't post"], "recommended": 0 }
+  ]
+}
