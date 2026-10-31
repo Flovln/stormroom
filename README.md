@@ -2,6 +2,8 @@
 
 Simulated Event Storming for Claude Code. Give it a PRD: agents explore the domain, model it and challenge the model, you make the decisions in a local web app, and you come out with a shared glossary, a domain model, ready-to-build slices and a technical plan, before anyone writes code.
 
+![stormroom: answering a gate, the timeline, slices with their examples, the technical plan, the hand-off](docs/media/demo.webp)
+
 ## Why
 
 Most features never get a real Event Storming workshop: getting the domain experts and engineers in one room for hours is expensive. So the hard questions (what happens when a payment fails, who owns this step, do these two words mean the same thing) surface in code review or in production. stormroom runs the workshop's moves with agents and keeps you, and Product, as the people who decide.

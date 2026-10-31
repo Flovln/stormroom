@@ -33,6 +33,7 @@ Try your changes in a session without installing anything: `claude --plugin-dir 
 | `npm test` | Unit and server tests only |
 | `npm run e2e` | The UI in Chromium on the example board: every view, diagrams, side panel, no page error |
 | `npm run demo` | Serves the example board on port 4848 |
+| `npm run record` | Re-records `docs/media/demo.webp` from the example (needs `img2webp`); the full video goes to `.demo/demo.webm` |
 | `node scripts/gen-docs.mjs` | Regenerates `docs/reference.md` after changing a skill, agent or connector |
 
 CI runs `scripts/check.sh` on every push and pull request. It makes no LLM call and needs no secret.
