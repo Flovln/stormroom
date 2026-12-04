@@ -7,12 +7,14 @@ import { renderWorkflow } from './workflow.js';
 import { boardTitle, rich } from './overview.js';
 import { buildIndex, closeRef, copyText, drawer, slackText } from './drawer.js';
 import { viewerKey } from './viewer.js';
+import { closePop, pop } from './comments.js';
+import { backStack, goBack } from './back.js';
 import { renderBoard } from './refresh.js';
 
 export async function loadFeatures() {
   const features = await api('/api/features');
   $('#feature').innerHTML = features
-    .map((f) => `<option value="${esc(f.slug)}">${esc(f.slug)}${f.openGate ? ` · gate ${f.openGate} open` : ''}</option>`)
+    .map((f) => `<option value="${esc(f.slug)}"${f.openGate ? ` title="Gate ${esc(f.openGate)} open"` : ''}>${f.openGate ? '● ' : ''}${esc(f.slug)}</option>`)
     .join('');
   return features;
 }
@@ -277,6 +279,8 @@ export function init() {
 
   document.addEventListener('keydown', (e) => {
     if ($('#viewer').classList.contains('on')) return viewerKey(e);
+    if (pop && e.key === 'Escape') { e.preventDefault(); return closePop(); }
+    if (e.key === 'Backspace' && backStack.length && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); return goBack(); }
     if ($('#drawer').classList.contains('on') && e.key === 'Escape') return closeRef();
     if (e.target.id === 'compose') {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }

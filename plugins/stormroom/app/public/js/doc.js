@@ -37,6 +37,12 @@ export function listHtml(lines, ms) {
   return draw(root.children);
 }
 
+// A long cell reads one clause per line instead of one wall of text.
+export function cellHtml(c) {
+  if (state.plainMode || plainLen(c) < 140) return rich(c);
+  const parts = c.split(/(?<=;)\s+|(?<=\.)\s+(?=[A-Z(])/).filter((x) => x.trim());
+  return parts.length > 1 ? parts.map((x) => `<span class="cl">${rich(x)}</span>`).join('') : rich(c);
+}
 export const plainLen = (t) => t.replace(/`/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '').length;
 // Minimum column widths by content: long text gets room, short columns stay compact.
 export function colMins(headCells, bodyCells) {
@@ -94,7 +100,7 @@ export function docToHtml(md, marks) {
       const bodyCells = body.map((r) => cells(r.line));
       const mins = state.plainMode ? [] : colMins(headCells, bodyCells);
       out.push(`<div class="tablewrap"><table><thead><tr>${headCells.map((c, ci) => `<th${c.length <= 18 && headCells.length <= 5 ? ' class="nw"' : ''}${mins[ci] ? ` style="min-width:${mins[ci]}px"` : ''}>${rich(c)}</th>`).join('')}</tr></thead>
-        <tbody>${body.map((r, ri) => { const m = pick([r.idx]); return `<tr${m ? attrs(m) : ''}>${bodyCells[ri].map((c, ci) => `<td${state.plainMode ? '' : ` data-label="${esc(headCells[ci] || '')}"${!c.trim() || c.trim() === '-' ? ' data-empty' : ''}${plainLen(c) > 60 ? ' data-long' : ''}`}>${rich(c)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`);
+        <tbody>${body.map((r, ri) => { const m = pick([r.idx]); return `<tr${m ? attrs(m) : ''}>${bodyCells[ri].map((c, ci) => `<td${state.plainMode ? '' : ` data-label="${esc(headCells[ci] || '')}"${!c.trim() || c.trim() === '-' ? ' data-empty' : ''}${plainLen(c) > 32 ? ' data-long' : ''}`}>${cellHtml(c)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`);
     } else if (isList(line)) {
       const items = [];
       const ms = [];

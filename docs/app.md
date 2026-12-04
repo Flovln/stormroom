@@ -41,10 +41,10 @@ Click any ID chip (`EV3`, `S5`, `D25`, `Q33`…) to open it in a side panel with
 ## Plan review
 
 - Each section shows its reading time and how many items are marked "to verify". **Approve** / **Revise** answers the gate's review card for that section (a note is required to revise); outside a gate, **Mark as reviewed** tracks your progress.
-- **Comments:** select text and press **Comment**, or use a section's Comment button (`C`). Pick Question or Change request; drafts are sent together. The connected session answers questions and edits only the commented sections, then marks each comment answered, applied or declined.
+- **Comments:** select text and press **Comment**, or press `C` (or a section's Comment button) to comment on the paragraph you are reading. Pick Question or Change request; drafts are sent together. Each comment stays highlighted on the text it quotes, with a pin in the margin that opens its thread; **Comments** (`M`) lists and filters them all. The connected session answers questions and edits only the commented sections, then marks each comment answered, applied or declined.
 - **What changed since you reviewed it:** the app keeps a copy of what you approved. When the plan changes later, the section reopens with the differences highlighted (amber updated, green new, removed lines listed); `N` / `Shift+N` move between changes.
 - **Copy for Confluence** copies the plan as formatted HTML; each diagram has a PNG download.
-- Keys: `J` / `K` next and previous section, `A` approve or mark reviewed, `R` revise, `O` hide the outline.
+- Keys: `J` / `K` next and previous section, `A` approve or mark reviewed, `R` revise, `N` next change, `C` comment, `]` / `[` next and previous comment, `M` comments panel, `O` hide the outline, `⌫` back to where you were before a jump.
 
 ## Driving the session from the app
 

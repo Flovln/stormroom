@@ -1,8 +1,10 @@
 import { $, esc, state } from './core.js';
 import { parseSlices, sectionOf } from './board.js';
-import { docSection, docToHtml } from './doc.js';
+import { docSection } from './doc.js';
 import { scheduleFit } from './layout.js';
 import { KINDS, filled, parseDecisions, parseTable, prose, rich } from './overview.js';
+import { COMMENTS, renderCommentsPanel } from './comments.js';
+import { briefHtml, rulesHtml } from './brief.js';
 
 export function buildIndex(md, log) {
   const idx = new Map();
@@ -23,6 +25,12 @@ export const drawer = { stack: [] };
 export function openRef(id, push = true) {
   const e = state.refs?.get(id);
   if (push && drawer.stack.at(-1) !== id) drawer.stack.push(id);
+  if (id === COMMENTS) {
+    $('#dback').style.visibility = drawer.stack.length > 1 ? 'visible' : 'hidden';
+    renderCommentsPanel();
+    $('#drawer').classList.add('on');
+    return;
+  }
   const kind = KINDS[id.match(/^[A-Z]+/)[0]] || '';
   $('#dtitle').innerHTML = `<span class="ref ref-${id.match(/^[A-Z]+/)[0].toLowerCase()}">${esc(id)}</span> ${esc(kind)}`;
   $('#dback').style.visibility = drawer.stack.length > 1 ? 'visible' : 'hidden';
@@ -32,15 +40,23 @@ export function openRef(id, push = true) {
     const word = new RegExp(`\\b${id}\\b`);
     const backrefs = [...state.refs.values()].filter((x) => x.id !== id && word.test(JSON.stringify(x))).map((x) => x.id);
     $('#dbody').innerHTML = `<h3>${rich(e.title || '')}</h3>
-      <dl class="facts">${e.fields.filter(([, v]) => filled(v) || v === 'none').map(([k, v]) => `<dt>${esc(k)}</dt><dd>${prose(v)}</dd>`).join('')}</dl>
-      ${/^S\d+$/.test(id) && docSection(state.data?.plan || '', id) ? `<h4>Technical brief</h4><div class="doc">${docToHtml(docSection(state.data.plan, id, false))}</div>` : ''}
-      ${e.rules?.length ? `<h4>Rules</h4><ol class="flow">${e.rules.map((r) => `<li><span class="ref ref-r">${r.id}</span> ${rich(r.text)}</li>`).join('')}</ol>` : ''}
+      ${/^S\d+$/.test(id) ? sliceRefHtml(id, e) : `<dl class="facts">${e.fields.filter(([, v]) => filled(v) || v === 'none').map(([k, v]) => `<dt>${esc(k)}</dt><dd>${prose(v)}</dd>`).join('')}</dl>
+      ${e.rules?.length ? `<h4>Rules</h4><ol class="flow">${e.rules.map((r) => `<li><span class="ref ref-r">${r.id}</span> ${rich(r.text)}</li>`).join('')}</ol>` : ''}`}
       ${e.examples?.length ? `<h4>Examples</h4><ul>${e.examples.map((x) => `<li>${x.mark} <strong>${esc(x.id)}</strong> ${rich(x.text)}</li>`).join('')}</ul>` : ''}
       ${backrefs.length ? `<h4>Referenced by · ${backrefs.length}</h4><div class="backrefs">${backrefs.map((b) => `<span class="ref ref-${b.match(/^[A-Z]+/)[0].toLowerCase()}" title="${esc(state.refs.get(b)?.title || '')}">${b}</span>`).join('')}</div>` : ''}`;
   }
   $('#drawer').classList.add('on');
   $('#dbody').scrollTop = 0;
   scheduleFit();
+}
+function sliceRefHtml(id, e) {
+  const f = Object.fromEntries(e.fields);
+  const brief = docSection(state.data?.plan || '', id, false);
+  const facts = brief ? [['Status', f.Status]] : [['Status', f.Status], ['Repos', f.Repos], ['Client', f.Client], ['After', f['Depends on']]];
+  return `<div class="sfacts">${facts.filter(([, v]) => filled(v)).map(([k, v]) => `<span>${k} <strong>${rich(v)}</strong></span>`).join('')}</div>
+    ${brief ? `<div class="doc">${briefHtml(brief)}</div>` : e.rules?.length ? rulesHtml(e.rules) : ''}
+    ${filled(f.Path) ? `<details class="more bsec"><summary>Event path · ${f.Path.split('→').length} steps</summary><div class="flowline">${rich(f.Path)}</div></details>` : ''}
+    ${filled(f['Hand-off']) ? `<p class="hint">Hand-off: ${rich(f['Hand-off'])}</p>` : ''}`;
 }
 export function closeRef() {
   $('#drawer').classList.remove('on');

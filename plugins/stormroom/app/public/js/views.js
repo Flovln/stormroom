@@ -1,5 +1,5 @@
-import { $, answered, esc, gate, optionsOf, state } from './core.js';
-import { parseSlices, sectionOf, statusClass } from './board.js';
+import { $, answered, esc, gate, optionsOf, setMeta, state } from './core.js';
+import { parseSlices, renderSlices, sectionOf, statusClass } from './board.js';
 import { boardTitle, filled, fmtTokens, isOut, parseDecisions, parseRuns, parseTable, rich } from './overview.js';
 import { copyText, openQuestions, openRef, slackText } from './drawer.js';
 import { openViewer } from './viewer.js';
@@ -7,7 +7,7 @@ import { getMermaid, renderMermaid } from './mermaid.js';
 
 export function renderQuestions(md) {
   const { open, total } = openQuestions(md);
-  $('#questionsCount').textContent = total ? `${open.length} open` : '';
+  setMeta('questionsCount', total ? `${open.length} open` : '', open.length ? 'warn' : '');
   if (!open.length) { $('#questions').innerHTML = `<p class="muted">${total ? 'Every question is answered.' : 'No questions yet.'}</p>`; return; }
   const gateQs = new Map((gate()?.questions || []).map((q) => [q.id, q]));
   const groups = Object.entries(open.reduce((acc, q) => ((acc[q.owner || 'Unassigned'] ||= []).push(q), acc), {}))
@@ -151,6 +151,12 @@ export function init() {
 
   $('#glossarySearch').addEventListener('input', renderGlossary);
 
+  $('#sliceStatuses').addEventListener('click', (e) => {
+    const f = e.target.closest('[data-filter]')?.dataset.filter;
+    if (!f) return;
+    state.sliceFilter = state.sliceFilter === f ? null : f;
+    renderSlices(state.data?.board || '');
+  });
   $('#graphToggle').addEventListener('click', () => {
     const box = $('#sliceGraph');
     box.hidden = !box.hidden;

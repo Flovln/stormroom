@@ -2,7 +2,7 @@ import { $, state } from './core.js';
 import { select } from './gate.js';
 import { gotoChange } from './changes.js';
 import { planModel, sectionState, setSectionReview } from './plan.js';
-import { openCommentForm } from './comments.js';
+import { commentHere, stepComment, toggleCommentsPanel } from './comments.js';
 import { renderMermaid } from './mermaid.js';
 
 export async function downloadPng(div) {
@@ -45,8 +45,14 @@ export function fitTables() {
   fitQueued = false;
   document.querySelectorAll('.tablewrap').forEach((w) => {
     if (!w.offsetParent) return;
-    w.classList.remove('stacked', 'scrolls');
-    if (w.scrollWidth > w.clientWidth + 1) w.classList.add(tableMode === 'cards' ? 'stacked' : 'scrolls');
+    w.classList.remove('stacked', 'scrolls', 'wrapcells');
+    if (w.scrollWidth <= w.clientWidth + 1) return;
+    if ((w.querySelector('tr')?.children.length || 0) <= 4) {
+      w.classList.add('wrapcells');
+      if (w.scrollWidth <= w.clientWidth + 1) return;
+      w.classList.remove('wrapcells');
+    }
+    w.classList.add(tableMode === 'cards' ? 'stacked' : 'scrolls');
   });
 }
 export function scheduleFit() {
@@ -58,7 +64,7 @@ export function applyPlanLayout() {
   applyNotes();
   $('.plan-layout')?.classList.toggle('focus', planFocus);
   const btn = $('#planFocus');
-  if (btn) btn.textContent = planFocus ? '◧ Show outline' : '◨ Hide outline';
+  if (btn) btn.textContent = planFocus ? 'Show' : 'Hide';
   document.querySelectorAll('#tableMode button').forEach((b) => b.classList.toggle('on', b.dataset.tmode === tableMode));
   scheduleFit();
 }
@@ -93,7 +99,9 @@ export function planKey(e) {
   }
   if (key === 'a' && nums[i]) setSectionReview(nums[i], sectionState(nums[i]).q ? 'approve' : 'toggle');
   if (key === 'r' && nums[i] && sectionState(nums[i]).q) { e.preventDefault(); setSectionReview(nums[i], 'revise'); }
-  if (key === 'c' && nums[i]) { e.preventDefault(); openCommentForm(nums[i], '', null); }
+  if (key === 'c' && nums[i]) { e.preventDefault(); commentHere(nums[i]); }
+  if (e.key === ']' || e.key === '[') { e.preventDefault(); stepComment(e.key === ']' ? 1 : -1); }
+  if (key === 'm') { e.preventDefault(); toggleCommentsPanel(); }
   if (key === 'n') { e.preventDefault(); gotoChange(e.shiftKey ? -1 : 1); }
   if (key === 'o') { e.preventDefault(); $('#planFocus').click(); }
 }
@@ -101,6 +109,7 @@ export function planKey(e) {
 // Listeners and timers, started by main.js once every module is loaded.
 export function init() {
   try { tableMode = localStorage.getItem('es:tableMode') || 'cards'; planFocus = localStorage.getItem('es:planFocus') === '1'; } catch {}
+  document.addEventListener('click', (e) => { if (!e.target.closest('#planMenu')) $('#planMenu').open = false; });
   $('#planFocus').addEventListener('click', () => {
     planFocus = !planFocus;
     try { localStorage.setItem('es:planFocus', planFocus ? '1' : '0'); } catch {}

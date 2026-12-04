@@ -9,6 +9,14 @@ import { diagramError, getMermaid, renderMermaid } from './mermaid.js';
 
 export let lastKey = null;
 export let lastBoard = null;
+const LEGEND = { event: 'Event', command: 'Command', actor: 'Actor', policy: 'Policy', readmodel: 'Read model', external: 'External system', aggregate: 'Aggregate', hotspot: 'Hot spot' };
+function legendHtml(blocks) {
+  const seen = new Map();
+  for (const { code } of blocks) {
+    for (const m of code.matchAll(/classDef (\w+) fill:(#[0-9a-f]{3,8}),stroke:(#[0-9a-f]{3,8})/gi)) if (!seen.has(m[1])) seen.set(m[1], m);
+  }
+  return [...seen.values()].map(([, name, fill, stroke]) => `<span><i style="background:${fill};border-color:${stroke}"></i>${esc(LEGEND[name.toLowerCase()] || name)}</span>`).join('');
+}
 export async function renderBoard() {
   const d = state.data;
   if (!d) return;
@@ -27,6 +35,7 @@ export async function renderBoard() {
   lastBoard = md;
   const blocks = timelineDiagrams(md);
   $('#boardCount').textContent = blocks.length ? String(blocks.length) : '';
+  $('#legend').innerHTML = legendHtml(blocks);
   const box = $('#timeline');
   box.innerHTML = '';
   if (!blocks.length) return;
@@ -36,7 +45,11 @@ export async function renderBoard() {
     div.className = 'diagram';
     const heading = title ? `<h3>${esc(title)}</h3>` : '';
     try {
-      div.innerHTML = heading + (await renderMermaid(`mm-${Date.now()}-${i}`, code)).svg + '<span class="expand">⤢ Expand</span>';
+      div.innerHTML = `${heading}<div class="dscroll">${(await renderMermaid(`mm-${Date.now()}-${i}`, code)).svg}</div><span class="expand">⤢ Expand</span>`;
+      // Long segments scroll sideways instead of shrinking below a readable size.
+      const svg = div.querySelector('svg');
+      const natural = svg?.viewBox?.baseVal?.width;
+      if (natural) svg.style.minWidth = `${Math.round(natural * 0.6)}px`;
       div.classList.add('zoomable');
       div.dataset.title = title;
     } catch (err) {

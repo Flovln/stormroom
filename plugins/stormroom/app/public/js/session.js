@@ -1,4 +1,4 @@
-import { $, answered, api, current, esc, gate, showView, state } from './core.js';
+import { $, answered, api, current, esc, gate, setMeta, showView, state } from './core.js';
 import { docToHtml, renderPendingMermaid } from './doc.js';
 import { renderWorkflow } from './workflow.js';
 import { list } from './overview.js';
@@ -6,7 +6,8 @@ import { copyText } from './drawer.js';
 
 export const ago = (iso) => {
   const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
-  return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : new Date(iso).toLocaleDateString();
+  return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago`
+    : s < 7 * 86400 ? `${Math.round(s / 86400)} d ago` : new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 export function sessionView() {
   const sess = state.data?.session || {};
@@ -21,12 +22,42 @@ export function sessionView() {
   if (st) return { cls: 'offline', label: 'Done · not listening', nav: 'Done' };
   return { cls: 'offline', label: 'No activity yet', nav: '' };
 }
+const FAVICON = { turn: '#e8424f', working: '#2f6fde', idle: '#1e8a4c', paused: '#b7791f', offline: '#8a8a92' };
+const notifyOn = () => { try { return localStorage.getItem('es:notify') === '1' && Notification.permission === 'granted'; } catch { return false; } };
+let lastTurn = null;
 export function renderNavSession() {
   const v = sessionView();
-  $('#navGate').textContent = v.nav;
-  const live = v.cls === 'turn' || v.cls === 'working';
-  const color = { turn: 'var(--hot)', working: 'var(--accent)', idle: 'var(--done)', paused: 'var(--warn)', offline: 'var(--muted)' }[v.cls];
-  $('#gateIco').innerHTML = `<span class="dot-live" style="display:inline-block;background:${color};${live ? '' : 'animation:none'}"></span>`;
+  const sess = state.data?.session || {};
+  setMeta('navGate', v.nav, v.cls === 'turn' ? 'hot' : '');
+  const conn = $('#conn');
+  const text = v.cls === 'offline' ? 'Not connected' : v.cls === 'idle' ? 'Listening' : v.label === 'Answers ready to send' ? 'Ready to send' : v.label;
+  conn.className = `conn ${v.cls}`;
+  conn.innerHTML = `${v.cls === 'working' ? '<span class="spin"></span>' : '<i></i>'}<span id="connText">${esc(text)}</span>`;
+  conn.title = v.cls === 'offline' || !sess.listening ? `No Claude Code session is listening. Click to copy ${resumeCmd()}, then run it in Claude Code.` : 'Open the session';
+  updateTitle(v);
+  const turnKey = `${state.slug}:${v.cls}`;
+  if (lastTurn && lastTurn !== turnKey && lastTurn.startsWith(`${state.slug}:`) && v.cls === 'turn' && document.hidden && notifyOn()) {
+    const n = new Notification('Stormroom: your turn', { body: gate() ? `Gate ${gate().gate} · ${gate().title || gate().step}` : state.slug, tag: 'es-turn' });
+    n.onclick = () => { focus(); showView('gate'); n.close(); };
+  }
+  lastTurn = turnKey;
+}
+export function updateTitle(v = sessionView()) {
+  const prefix = v.cls === 'turn' ? '● Your turn · ' : v.cls === 'working' ? '◐ ' : '';
+  const title = `${prefix}${state.unread ? `(${state.unread}) ` : ''}${state.slug ? `${state.slug} · ` : ''}Stormroom`;
+  if (document.title !== title) document.title = title;
+  const href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="${FAVICON[v.cls]}"/></svg>`)}`;
+  if ($('#favicon').getAttribute('href') !== href) $('#favicon').setAttribute('href', href);
+}
+function renderBell() {
+  const b = $('#bell');
+  if (!('Notification' in window)) return;
+  const on = notifyOn();
+  b.hidden = false;
+  b.classList.toggle('on', on);
+  b.title = on ? 'Desktop notification when it is your turn: on' : 'Notify me when it is my turn';
+  b.setAttribute('aria-label', b.title);
+  b.setAttribute('aria-pressed', String(on));
 }
 export const resumeCmd = () => `/stormroom:listen ${state.slug}`;
 export function renderSession() {
@@ -40,12 +71,9 @@ export function renderSession() {
     box.dataset.key = key;
     box.innerHTML = `<div class="scard">
       <div class="shead"><span class="sstate ${v.cls}">${v.cls === 'working' ? '<span class="spin"></span>' : ''}${esc(v.label)}</span>
-        <h2>${esc(st?.title || 'Claude Code')}</h2>${st?.at ? `<span class="muted small" data-ago="${esc(st.at)}">${ago(st.at)}</span>` : ''}</div>
+        <h2>${esc(st?.title || 'Claude Code')}</h2>${st?.at ? `<span class="muted small" data-ago="${esc(st.at)}" title="${esc(new Date(st.at).toLocaleString())}">${ago(st.at)}</span>` : ''}</div>
       ${st?.message ? `<div class="smsg doc">${docToHtml(st.message)}</div>` : !st ? '<p class="muted small" style="margin-bottom:0">No session activity yet.</p>' : ''}
-      ${!sess.listening && st?.state !== 'working' ? `<div class="wf-next" style="margin-top:10px;border-color:var(--warn)"><div><div class="lbl" style="color:var(--warn)">Not connected</div>
-        <strong>Connect a Claude Code session to this page</strong><div class="muted small">In a terminal: start <code>claude</code>, then run
-        <span class="cmd" data-copycmd="${esc(resumeCmd())}" title="Copy">${esc(resumeCmd())}</span> (click to copy). Messages sent meanwhile are kept${sess.messageWaiting ? ', and one is waiting' : ''}.</div></div></div>` : ''}
-      <p class="hint" style="margin-bottom:0">Questions or instructions for Claude go in <a href="#" data-gochat>Chat</a>.</p></div>`;
+      <p class="hint" style="margin-bottom:0">${!sess.listening && st?.state !== 'working' ? `Not connected: run <span class="cmd" data-copycmd="${esc(resumeCmd())}" title="Click to copy">${esc(resumeCmd())}</span> in Claude Code${sess.messageWaiting ? ' (a message is waiting)' : ''}. ` : ''}Questions or instructions for Claude go in <a href="#" data-gochat>Chat</a>.</p></div>`;
     renderPendingMermaid(box);
   } else {
     box.querySelectorAll('[data-ago]').forEach((el) => (el.textContent = ago(el.dataset.ago)));
@@ -67,13 +95,13 @@ export function renderChat() {
     const keepTop = list.scrollTop;
     list.dataset.key = key;
     list.innerHTML = chat.length
-      ? chat.map((c) => `<div class="bubble ${c.role === 'user' ? 'user' : 'assistant'}">${c.role === 'user' ? `<div>${esc(c.text)}</div>` : `<div class="doc">${docToHtml(c.text)}</div>`}<div class="when">${c.role === 'user' ? 'You' : 'Claude'} · ${ago(c.at)}</div></div>`).join('')
+      ? chat.map((c) => `<div class="bubble ${c.role === 'user' ? 'user' : 'assistant'}">${c.role === 'user' ? `<div>${esc(c.text)}</div>` : `<div class="doc">${docToHtml(c.text)}</div>`}<div class="when" title="${esc(new Date(c.at).toLocaleString())}">${c.role === 'user' ? 'You' : 'Claude'} · ${ago(c.at)}</div></div>`).join('')
       : '<p class="muted" style="margin:auto;text-align:center">No messages yet. Ask Claude anything about this feature.</p>';
     list.scrollTop = stick ? list.scrollHeight : keepTop;
     renderPendingMermaid(list);
   }
   const hint = sess.messageWaiting ? 'Waiting for Claude to read your message…'
-    : !sess.listening && st?.state !== 'working' ? `Not connected: run /stormroom:listen ${state.slug} in Claude Code. Messages are kept until then.`
+    : !sess.listening && st?.state !== 'working' ? 'Not connected · messages wait for the next session'
     : st?.state === 'working' ? 'Claude is working; it reads your message when the current step ends · ↵ to send' : '↵ to send · ⇧↵ new line';
   if ($('#chatHint').textContent !== hint) $('#chatHint').textContent = hint;
   $('#chatSend').disabled = !!sess.messageWaiting;
@@ -82,8 +110,9 @@ export function renderChat() {
   try { seen = localStorage.getItem(chatSeenKey()) || ''; } catch {}
   if (state.view === 'chat' && lastAt && lastAt !== seen) { try { localStorage.setItem(chatSeenKey(), lastAt); } catch {} seen = lastAt; }
   const unread = chat.filter((c) => c.role === 'assistant' && c.at > seen).length;
-  $('#navChat').textContent = unread ? `${unread} new` : '';
-  $('#navChat').style.color = unread ? 'var(--accent)' : '';
+  setMeta('navChat', unread ? `${unread} new` : '', 'accent');
+  state.unread = unread;
+  updateTitle();
 }
 export async function sendMessage(text) {
   const t = $('#compose');
@@ -122,5 +151,16 @@ export function init() {
     if (b.dataset.quick) return sendMessage(b.dataset.quick);
   });
   setInterval(() => document.visibilityState === 'visible' && refreshSession(), 4000);
+  $('#bell').addEventListener('click', async () => {
+    let on = false;
+    if (!notifyOn()) on = (await Notification.requestPermission()) === 'granted';
+    try { localStorage.setItem('es:notify', on ? '1' : '0'); } catch {}
+    renderBell();
+  });
+  $('#conn').addEventListener('click', () => {
+    if (state.data?.session?.listening) return showView('gate');
+    copyText(resumeCmd(), null).then(() => { $('#connText').textContent = 'Command copied ✓'; setTimeout(renderNavSession, 1600); });
+  });
+  renderBell();
 
 }

@@ -4,6 +4,18 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Gate app: plan comments sit on the text they quote, highlighted with a pin in the margin; threads open in a popover, a Comments panel (<kbd>M</kbd>) lists and filters them all, and <kbd>]</kbd> / <kbd>[</kbd> step through them. <kbd>C</kbd> comments on the paragraph you are reading.
+- Gate app: a Back pill (and <kbd>⌫</kbd>) returns to where you were after jumping from the outline, a change or a comment.
+- Gate app: a connection pill in the nav (click to copy the listen command), optional desktop notifications when it is your turn, and a tab title and favicon that show the session state.
+- Gate app: slice briefs read as user story, acceptance criteria (Given / When / Then), changes per repo and risks, with the rest folded; the Slices view and the side panel use the same layout, and slice statuses filter the list.
+- Gate app: a sticky-note legend on the timeline, and long timeline segments scroll sideways instead of shrinking.
+
+### Changed
+
+- Gate app: SVG nav icons, a type scale, counts highlighted only when they need you, plan view options in a View menu, lighter tables whose long cells break into clauses, and nested bullets on the overview.
+
 ## [0.1.0] - 2026-10-31
 
 First public version.

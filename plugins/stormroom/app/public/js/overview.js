@@ -18,13 +18,16 @@ export function bullets(body) {
   const notes = [];
   for (const line of body.split('\n')) {
     const m = line.match(/^- \*\*(.+?):\*\*\s*(.*)$/);
-    if (m) items.push({ label: m[1], key: m[1].toLowerCase(), value: m[2].trim() });
+    const sub = line.match(/^\s+[-*] (.*)$/);
+    if (m) items.push({ label: m[1], key: m[1].toLowerCase(), value: m[2].trim(), sub: [] });
+    else if (sub && items.length) items.at(-1).sub.push(sub[1].trim());
     else if (line.trim() && !/^\s*\|/.test(line)) notes.push(line.trim());
   }
   return { items, notes };
 }
 
-export function factValue({ key, value }) {
+const itemHtml = ({ value, sub }) => `${value ? prose(value) : ''}${sub?.length ? list(sub) : ''}`;
+export function factValue({ key, value, sub }) {
   if (key === 'prd') {
     const url = value.match(/https?:\/\/[^\s,)]+/)?.[0];
     const path = value.split(' (')[0];
@@ -41,13 +44,13 @@ export function factValue({ key, value }) {
   }
   if (key === 'pending decisions') return /^none$/i.test(value) ? '<span class="muted">none</span>' : `<span class="pending">${esc(value)}</span>`;
   if (key === 'gaps' && /^none\b/i.test(value)) return `<span class="good">none</span>${value.length > 4 ? ` <span class="muted">${rich(value.slice(4).trim().replace(/^\(|\)$/g, ''))}</span>` : ''}`;
-  return prose(value);
+  return itemHtml({ value, sub });
 }
 
-export function summaryCard({ label, key, value }) {
+export function summaryCard({ label, key, value, sub }) {
   const body = value.includes(' → ')
     ? `<ol class="flow">${value.split(' → ').map((x) => `<li>${rich(x)}</li>`).join('')}</ol>`
-    : prose(value);
+    : itemHtml({ value, sub });
   return `<div class="ocard ${key === 'domain' || key === 'risks' ? 'wide' : ''}"><h4>${esc(label)}</h4>${body}</div>`;
 }
 
@@ -58,8 +61,9 @@ export function scopeHtml({ items, notes }) {
   let html = '';
   if (get('starts at') || get('ends at')) html += `<div class="ends">${event('Starts at', get('starts at'))}<span class="arrow">→</span>${event('Ends at', get('ends at'))}</div>`;
   if (get('pivotal events')) html += `<div class="ocard" style="margin-top:10px"><h4>Pivotal events</h4><div class="pivots">${get('pivotal events').value.split(' · ').map((x) => `<span class="pivot">${rich(x)}</span>`).join('')}</div></div>`;
-  for (const item of items.filter((i) => !used.has(i.key))) html += `<div class="ocard" style="margin-top:10px"><h4>${esc(item.label)}</h4>${prose(item.value)}</div>`;
-  const oos = get('out of scope')?.value.split(' · ') || [];
+  for (const item of items.filter((i) => !used.has(i.key))) html += `<div class="ocard" style="margin-top:10px"><h4>${esc(item.label)}</h4>${itemHtml(item)}</div>`;
+  const oosItem = get('out of scope');
+  const oos = (oosItem?.sub.length ? oosItem.sub : oosItem?.value.split(' · ') || []).filter(Boolean);
   if (oos.length) {
     const li = (x) => `<li>${rich(x)}</li>`;
     html += `<div class="ocard" style="margin-top:10px"><h4>Out of scope · ${oos.length}</h4><ul class="oos">${oos.slice(0, 8).map(li).join('')}</ul>
@@ -95,7 +99,7 @@ export function renderOverview(md) {
   if (facts.items.length) html += `<dl class="facts">${facts.items.map((f) => `<dt>${esc(f.label)}</dt><dd>${factValue(f)}</dd>`).join('')}</dl>`;
   if (summary.items.length || summaryNotes.length) {
     html += `<h3>Summary</h3>${summary.items.length ? `<div class="cards">${summary.items.map(summaryCard).join('')}</div>` : ''}
-      ${summaryNotes.length ? `<details class="note"${state.notesOpen ? ' open' : ''}><summary>Notes</summary><div class="notes">${summaryNotes.map((n) => `<p>${rich(n)}</p>`).join('')}</div></details>` : ''}`;
+      ${summaryNotes.length ? `<ul class="summary-list">${summaryNotes.map((n) => `<li>${rich(n.replace(/^[-*] /, ''))}</li>`).join('')}</ul>` : ''}`;
   }
   if (scope.items.length || scope.notes.length) html += `<h3>Scope</h3>${scopeHtml(scope)}`;
   $('#overview').innerHTML = html || '<p class="hint">Nothing yet.</p>';

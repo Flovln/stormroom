@@ -4,26 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stormroom</title>
+<link rel="icon" id="favicon" href="data:,">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <nav id="nav" aria-label="Sections">
-  <div class="brand"><h1>Event Storming</h1><select id="feature" aria-label="Feature"></select></div>
+  <div class="brand"><h1>Event Storming</h1><select id="feature" aria-label="Feature"></select>
+    <div class="row"><button class="conn" id="conn" aria-live="polite"><i></i><span id="connText">…</span></button><button class="bell" id="bell" hidden><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button></div></div>
   <div class="navg">Now</div>
-  <button class="navi" data-view="gate"><span class="ico" id="gateIco">◎</span>Session<span class="meta" id="navGate"></span></button>
-  <button class="navi" data-view="chat"><span class="ico">✉</span>Chat<span class="meta" id="navChat"></span></button>
-  <button class="navi" data-view="workflow"><span class="ico">✦</span>Workflow<span class="meta" id="navWorkflow"></span></button>
+  <button class="navi" data-view="gate"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/></svg>Session<span class="meta" id="navGate"></span></button>
+  <button class="navi" data-view="chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat<span class="meta" id="navChat"></span></button>
+  <button class="navi" data-view="workflow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>Workflow<span class="meta" id="navWorkflow"></span></button>
   <div class="navg">Event Storming</div>
-  <button class="navi" data-view="overview"><span class="ico">◷</span>Overview<span class="meta" id="overviewCount"></span></button>
+  <button class="navi" data-view="overview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview<span class="meta" id="overviewCount"></span></button>
   <div class="navsteps" id="navSteps"></div>
-  <button class="navi" data-view="timeline"><span class="ico">⟶</span>Timeline<span class="meta" id="boardCount"></span></button>
-  <button class="navi" data-view="slices"><span class="ico">▤</span>Slices<span class="meta" id="sliceCount"></span></button>
-  <button class="navi" data-view="questions"><span class="ico">?</span>Open questions<span class="meta" id="questionsCount"></span></button>
-  <button class="navi" data-view="glossary"><span class="ico">Aa</span>Glossary<span class="meta" id="glossaryCount"></span></button>
+  <button class="navi" data-view="timeline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3 12h6"/><path d="M15 12h6"/></svg>Timeline<span class="meta" id="boardCount"></span></button>
+  <button class="navi" data-view="slices"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>Slices<span class="meta" id="sliceCount"></span></button>
+  <button class="navi" data-view="questions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Open questions<span class="meta" id="questionsCount"></span></button>
+  <button class="navi" data-view="glossary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Glossary<span class="meta" id="glossaryCount"></span></button>
   <div class="navg">Technical plan</div>
-  <button class="navi" data-view="plan"><span class="ico">◇</span>Plan review<span class="meta" id="planCount"></span></button>
-  <div class="navg">Delivery</div>
-  <button class="navi" data-view="log"><span class="ico">≡</span>Log &amp; tokens<span class="meta" id="logCount"></span></button>
+  <button class="navi" data-view="plan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>Plan review<span class="meta" id="planCount"></span></button>
+  <div class="navg">History</div>
+  <button class="navi" data-view="log"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Log &amp; tokens<span class="meta" id="logCount"></span></button>
 </nav>
 <main>
   <section class="view" data-view="gate">
@@ -49,7 +51,7 @@
     <div id="workflow"></div>
   </section>
   <section class="view" data-view="overview"><div class="vhead"><h2>Board overview</h2></div><div class="overview" id="overview"></div></section>
-  <section class="view" data-view="timeline"><div class="vhead"><h2>Timeline</h2><span class="muted small">Click a diagram to zoom</span></div><div id="timeline"></div></section>
+  <section class="view" data-view="timeline"><div class="vhead"><h2>Timeline</h2><span class="muted small">Long segments scroll sideways · click a diagram to zoom</span></div><div class="legend" id="legend"></div><div id="timeline"></div></section>
   <section class="view" data-view="slices">
     <div class="vhead"><h2>Slices</h2></div>
     <div class="tools"><div class="counts" id="sliceStatuses" style="margin:0"></div><button id="graphToggle" style="margin-left:auto">Show dependency graph</button></div>
@@ -62,9 +64,11 @@
   <section class="view" data-view="plan">
     <div class="vhead"><h2 id="planTitle">Technical plan</h2><span class="muted small" id="planSub"></span>
       <span style="flex:1"></span>
-      <span class="ctl">Notes <span class="seg" id="notesMode"><button data-nmode="hide">Hide</button><button data-nmode="show">Show</button></span></span>
-      <span class="ctl">Wide tables <span class="seg" id="tableMode"><button data-tmode="cards">Cards</button><button data-tmode="scroll">Scroll</button></span></span>
-      <button class="cmd" id="planFocus" style="font:inherit;font-size:13px;padding:4px 12px">◨ Hide outline</button>
+      <button class="cmd" id="commentsBtn" title="All comments (M)" style="font:inherit;font-size:13px;padding:4px 12px">💬 Comments <span id="commentsN"></span></button>
+      <details class="menu" id="planMenu"><summary>View ▾</summary><div class="menu-pop">
+        <span class="ctl">Notes <span class="seg" id="notesMode"><button data-nmode="hide">Hide</button><button data-nmode="show">Show</button></span></span>
+        <span class="ctl">Wide tables <span class="seg" id="tableMode"><button data-tmode="cards">Cards</button><button data-tmode="scroll">Scroll</button></span></span>
+        <span class="ctl">Outline <button class="cmd" id="planFocus">Hide</button></span></div></details>
       <button class="cmd" id="copyConfluence" style="font:inherit;font-size:13px;padding:4px 12px">Copy for Confluence</button></div>
     <div class="plan-stats" id="planStats"></div>
     <div class="plan-layout"><aside class="toc" id="planToc"></aside><div><div id="plan"></div><div class="plan-foot" id="planFoot" hidden></div></div></div>
@@ -72,6 +76,8 @@
   <section class="view" data-view="log"><div class="vhead"><h2>Log &amp; tokens</h2></div><div class="inner" id="log"></div></section>
 </main>
 <button id="selComment">💬 Comment</button>
+<div id="cpop" role="dialog" aria-label="Comment" tabindex="-1" hidden></div>
+<button id="backPill" hidden>↩ Back to where you were <kbd>⌫</kbd></button>
 <aside id="drawer" aria-label="Reference">
   <div class="dhead"><button id="dback" aria-label="Back">←</button><span id="dtitle"></span><span class="spacer"></span><button id="dclose" aria-label="Close">✕</button></div>
   <div id="dbody"></div>

@@ -1,3 +1,4 @@
+import { pushBack } from './back.js';
 import { esc, state } from './core.js';
 import { inlineMd } from './markdown.js';
 import { diffMd } from './diff.js';
@@ -76,6 +77,7 @@ export function gotoChange(dir = 1) {
   let idx = state.chgIdx ?? -1;
   idx = dir > 0 ? (idx + 1) % els.length : (idx - 1 + els.length) % els.length;
   state.chgIdx = idx;
+  pushBack('change');
   const el = els[idx];
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   el.classList.add('chg-flash');
