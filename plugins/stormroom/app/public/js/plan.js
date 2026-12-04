@@ -3,7 +3,8 @@ import { act, setProgress, submit } from './gate.js';
 import { cleanMd } from './diff.js';
 import { aggregateBriefChanges, backfillSnaps, changeTotal, chgBar, clearChangeMarks, computeChanges, gotoChange, isBriefSection, loadSnaps, lostCopy, noCopyBar, saveSnaps, secChanges, snaps } from './changes.js';
 import { docToHtml, renderPendingMermaid } from './doc.js';
-import { commentAction, commentCount, commentForm, openCommentForm, renderComments, sendPlanComments } from './comments.js';
+import { commentCount, commentHere, goToComment, orderedComments, renderComments, sendPlanComments } from './comments.js';
+import { pushBack } from './back.js';
 import { applyPlanLayout, downloadPng, planSpy, scheduleFit } from './layout.js';
 import { rich } from './overview.js';
 
@@ -100,7 +101,6 @@ export function renderPlan() {
     verify ? `<mark class="verify">${verify} to verify</mark>` : '',
     Object.keys(secChanges).length ? `<mark class="chgchip" data-jumpchg title="Jump to the first change">↻ ${Object.keys(secChanges).length} section${Object.keys(secChanges).length === 1 ? '' : 's'} changed since your review</mark>` : '',
   ].join('');
-  if (commentForm && document.activeElement?.closest?.('.cform')) commentForm.focus = true;
   $('#plan').innerHTML = planModel.sections.map((sec) => {
     const body = /slice brief/i.test(sec.title)
       ? planModel.briefs.map((b) => `<details class="brief" id="brief-${esc(b.id)}" data-brief="${esc(b.id)}" ${state.briefChanges[b.id] ? 'open' : ''}>
@@ -115,7 +115,6 @@ export function renderPlan() {
       <header class="phead"><button class="fold" data-fold="${esc(sec.num)}" aria-label="Fold or unfold">▾</button><span class="pnum">${esc(sec.num)}</span><h3>${rich(sec.title)}</h3>
         <span class="pmeta">${readMins(sec.md)} min${v ? ` · <mark class="verify">${v} to verify</mark>` : ''}</span></header>
       <div class="pbody">${secChanges[sec.num] ? chgBar(secChanges[sec.num]) : !isBriefSection(sec) && lostCopy(`sec${sec.num}`, hashMd(sec.md)) ? noCopyBar() : isBriefSection(sec) && lostCopy(`sec${sec.num}`, hashMd(sec.md)) && !planModel.briefs.some((b) => state.briefChanges[b.id]) ? noCopyBar() : ''}${body}</div>
-      <div class="pthreads" data-sec="${esc(sec.num)}"></div>
       <footer class="pactions" data-sec="${esc(sec.num)}"></footer></article>`;
   }).join('');
   renderPendingMermaid($('#plan'));
@@ -166,7 +165,7 @@ export function updatePlanReview(all = false) {
       <div><strong>${done}/${states.length}</strong> sections reviewed<div class="muted small">${briefsDone}/${planModel.briefs.length} briefs reviewed</div></div></div>
     <ol>${states.map(({ sec, s: st }) => `<li><a href="#" data-goto="${esc(sec.num)}" class="${cur === sec.num ? 'cur' : ''}"><span class="st ${st}">${icon[st]}</span><span>${esc(sec.num)}. ${esc(sec.title)}</span>${changeTotal(secChanges[sec.num]) ? `<span class="cn" title="Changes since your review">↻${changeTotal(secChanges[sec.num])}</span>` : ''}${commentCount(sec.num) ? `<span class="cc">💬${commentCount(sec.num)}</span>` : ''}</a>
       ${/slice brief/i.test(sec.title) ? `<ol class="sub">${planModel.briefs.map((b) => `<li><a href="#" data-gobrief="${esc(b.id)}"><span class="st ${localReview(b.id, briefHash(b.id))}">${{ reviewed: '✓', changed: '↻' }[localReview(b.id, briefHash(b.id))] || '·'}</span><span>${esc(b.id)} ${esc(b.title.slice(0, 34))}${b.title.length > 34 ? '…' : ''}</span></a></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol>
-    <p class="hint"><kbd>J</kbd>/<kbd>K</kbd> next/previous section · <kbd>N</kbd> next change · <kbd>A</kbd> ${gated ? 'approve' : 'reviewed'}${gated ? ' · <kbd>R</kbd> revise' : ''}</p>`;
+    <p class="hint"><kbd>J</kbd>/<kbd>K</kbd> next/previous section · <kbd>N</kbd> next change · <kbd>A</kbd> ${gated ? 'approve' : 'reviewed'}${gated ? ' · <kbd>R</kbd> revise' : ''} · <kbd>C</kbd> comment · <kbd>]</kbd> next comment · <kbd>M</kbd> comments</p>`;
   const foot = $('#planFoot');
   const g = gate();
   const left = g ? g.questions.filter((x) => !answered(x)).length : 0;
@@ -263,11 +262,9 @@ export function init() {
     const b = e.target.closest('[data-review]');
     if (b) return setSectionReview(b.closest('.pactions').dataset.sec, b.dataset.review);
     const c = e.target.closest('[data-comment]');
-    if (c) return openCommentForm(c.dataset.comment, '', null);
+    if (c) return commentHere(c.dataset.comment);
     const png = e.target.closest('[data-png]');
     if (png) { e.stopPropagation(); return downloadPng(png.closest('.diagram')); }
-    const ca = e.target.closest('[data-cact]');
-    if (ca) return commentAction(ca.dataset.cact, ca.dataset.id);
   });
   $('#plan').addEventListener('input', (e) => {
     const id = e.target.dataset?.note;
@@ -280,6 +277,11 @@ export function init() {
     const a = e.target.closest('a');
     if (!a) return;
     e.preventDefault();
+    if (e.target.closest('.cc')) {
+      const first = orderedComments().find((c) => c.section === a.dataset.goto && c.status !== 'applied' && c.status !== 'answered');
+      if (first) return goToComment(first.id);
+    }
+    pushBack('toc');
     if (a.dataset.goto) {
       const art = $(`#psec-${CSS.escape(a.dataset.goto)}`);
       if (art?.classList.contains('collapsed')) { folds[a.dataset.goto] = { c: false, h: secFoldHash(a.dataset.goto) }; saveFolds(); updatePlanReview(); }

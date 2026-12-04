@@ -9,6 +9,7 @@ import { init as initDrawer } from './drawer.js';
 import { init as initViews } from './views.js';
 import { init as initViewer } from './viewer.js';
 import { init as initRefresh } from './refresh.js';
+import { init as initBack } from './back.js';
 import { $, gate, parseHash, showView, state } from './core.js';
 import { loadFeatures, select } from './gate.js';
 
@@ -23,6 +24,7 @@ initDrawer();
 initViews();
 initViewer();
 initRefresh();
+initBack();
 
 const features = await loadFeatures();
 const wanted = parseHash();

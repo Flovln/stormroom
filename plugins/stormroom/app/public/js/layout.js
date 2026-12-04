@@ -2,7 +2,7 @@ import { $, state } from './core.js';
 import { select } from './gate.js';
 import { gotoChange } from './changes.js';
 import { planModel, sectionState, setSectionReview } from './plan.js';
-import { openCommentForm } from './comments.js';
+import { commentHere, stepComment, toggleCommentsPanel } from './comments.js';
 import { renderMermaid } from './mermaid.js';
 
 export async function downloadPng(div) {
@@ -99,7 +99,9 @@ export function planKey(e) {
   }
   if (key === 'a' && nums[i]) setSectionReview(nums[i], sectionState(nums[i]).q ? 'approve' : 'toggle');
   if (key === 'r' && nums[i] && sectionState(nums[i]).q) { e.preventDefault(); setSectionReview(nums[i], 'revise'); }
-  if (key === 'c' && nums[i]) { e.preventDefault(); openCommentForm(nums[i], '', null); }
+  if (key === 'c' && nums[i]) { e.preventDefault(); commentHere(nums[i]); }
+  if (e.key === ']' || e.key === '[') { e.preventDefault(); stepComment(e.key === ']' ? 1 : -1); }
+  if (key === 'm') { e.preventDefault(); toggleCommentsPanel(); }
   if (key === 'n') { e.preventDefault(); gotoChange(e.shiftKey ? -1 : 1); }
   if (key === 'o') { e.preventDefault(); $('#planFocus').click(); }
 }

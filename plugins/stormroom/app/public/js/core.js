@@ -3,6 +3,7 @@ import { renderChat } from './session.js';
 import { renderWorkflow } from './workflow.js';
 import { renderSliceGraph } from './views.js';
 import { view } from './viewer.js';
+import { closePop } from './comments.js';
 
 export function $(s) { return document.querySelector(s); }
 export function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
@@ -30,6 +31,7 @@ export function showView(view, push = true) {
   document.querySelector('main').classList.toggle('wide', state.view === 'plan');
   if (push && state.slug) history.replaceState(null, '', `#${state.slug}/${state.view}`);
   window.scrollTo(0, 0);
+  if (state.view !== 'plan') closePop();
   scheduleFit();
   if (state.view === 'slices') renderSliceGraph();
   if (state.view === 'workflow' && state.data) renderWorkflow();

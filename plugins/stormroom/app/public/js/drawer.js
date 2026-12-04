@@ -3,6 +3,7 @@ import { parseSlices, sectionOf } from './board.js';
 import { docSection, docToHtml } from './doc.js';
 import { scheduleFit } from './layout.js';
 import { KINDS, filled, parseDecisions, parseTable, prose, rich } from './overview.js';
+import { COMMENTS, renderCommentsPanel } from './comments.js';
 
 export function buildIndex(md, log) {
   const idx = new Map();
@@ -23,6 +24,12 @@ export const drawer = { stack: [] };
 export function openRef(id, push = true) {
   const e = state.refs?.get(id);
   if (push && drawer.stack.at(-1) !== id) drawer.stack.push(id);
+  if (id === COMMENTS) {
+    $('#dback').style.visibility = drawer.stack.length > 1 ? 'visible' : 'hidden';
+    renderCommentsPanel();
+    $('#drawer').classList.add('on');
+    return;
+  }
   const kind = KINDS[id.match(/^[A-Z]+/)[0]] || '';
   $('#dtitle').innerHTML = `<span class="ref ref-${id.match(/^[A-Z]+/)[0].toLowerCase()}">${esc(id)}</span> ${esc(kind)}`;
   $('#dback').style.visibility = drawer.stack.length > 1 ? 'visible' : 'hidden';
