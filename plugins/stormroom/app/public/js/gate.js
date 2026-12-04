@@ -12,7 +12,7 @@ import { renderBoard } from './refresh.js';
 export async function loadFeatures() {
   const features = await api('/api/features');
   $('#feature').innerHTML = features
-    .map((f) => `<option value="${esc(f.slug)}">${esc(f.slug)}${f.openGate ? ` · gate ${f.openGate} open` : ''}</option>`)
+    .map((f) => `<option value="${esc(f.slug)}"${f.openGate ? ` title="Gate ${esc(f.openGate)} open"` : ''}>${f.openGate ? '● ' : ''}${esc(f.slug)}</option>`)
     .join('');
   return features;
 }

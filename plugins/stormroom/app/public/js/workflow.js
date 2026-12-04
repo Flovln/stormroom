@@ -87,14 +87,13 @@ export function renderWorkflow() {
   const pct = counted.length ? Math.round((100 * done) / counted.length) : 0;
   const next = items.find((x) => x.status === 'turn') || items.find((x) => x.status === 'doing' && x.run) || items.find((x) => x.status === 'todo');
   $('#navWorkflow').textContent = `${done}/${counted.length}`;
-  const sess = state.data.session || {};
   const requested = wfGet('requested', null);
   const icon = { done: '✓', doing: '◐', turn: '!', todo: '', blocked: '–' };
   const label = { done: 'Done', doing: 'In progress', turn: 'Your turn', todo: 'To do', blocked: 'Blocked' };
   const runBtn = (it, cmd) => `<button class="run" data-run="${esc(cmd || '')}" data-item="${esc(it.id)}" ${it.input ? `data-template="${esc(it.cmdTemplate)}"` : ''}>${requested?.cmd === cmd ? 'Sent ✓' : 'Run'}</button>`;
-  const act = (it) => {
+  const act = (it, inRow = false) => {
     const parts = [];
-    if (it.link) parts.push(`<button data-go="${esc(it.link)}">Open</button>`);
+    if (it.link && !inRow) parts.push(`<button data-go="${esc(it.link)}">Open</button>`);
     if (it.manual && it.status !== 'blocked') parts.push(`<button data-manual="${esc(it.id)}">${it.status === 'done' ? 'Undo' : 'Mark done'}</button>`);
     if (it.input && it.run) parts.push(`<input data-input="${esc(it.id)}" data-connector="${esc(it.input.connector || '')}" placeholder="${esc(it.input.placeholder)}" value="${esc(wfGet(`input:${it.id}`, ''))}">`, runBtn(it, ''));
     else if (it.run && it.cmd) parts.push(runBtn(it, it.cmd));
@@ -108,15 +107,13 @@ export function renderWorkflow() {
         <span class="seg" id="wfScenario">${[['tag', 'Claude Tag'], ['local', 'Local'], ['both', 'Both']].map(([k, l]) => `<button data-scenario="${k}" class="${scenario === k ? 'on' : ''}">${l}</button>`).join('')}</span></div></div>
       ${next ? `<div class="wf-next"><div><div class="lbl">Next</div><strong>${esc(next.title)}</strong><div class="muted small">${rich(next.detail || '')}</div></div><span class="grow" style="flex:1"></span>${act(next)}</div>` : '<div class="wf-next"><strong class="celebrate">✓ Everything is done</strong></div>'}
     </div>
-    ${!sess.listening ? `<p class="wf-note hint">No Claude Code session is listening, so Run requests wait. Connect one: start Claude Code and run
-      <span class="cmd" data-copycmd="/stormroom:listen ${esc(state.slug)}">/stormroom:listen ${esc(state.slug)}</span></p>` : '<p class="wf-note hint">Connected: Run sends the command to your Claude Code session.</p>'}
     ${groups.map((grp) => `<div class="wf-group"><h3>${esc(grp)}</h3>${items.filter((x) => x.group === grp).map((it) => `
-      <div class="wf-item ${it.status} ${next === it ? 'next' : ''}">
-        <span class="wf-ico" title="${label[it.status]}">${icon[it.status]}</span>
-        <div><div class="wf-title">${esc(it.title)} <span class="muted small">· ${label[it.status]}</span></div>
+      <div class="wf-item ${it.status} ${next === it ? 'next' : ''}"${it.link ? ` data-go="${esc(it.link)}" tabindex="0"` : ''}>
+        <span class="wf-ico" title="${label[it.status]}" aria-hidden="true">${icon[it.status]}</span>
+        <div><div class="wf-title">${esc(it.title)} <span class="sr">· ${label[it.status]}</span></div>
           ${it.detail ? `<div class="wf-detail">${rich(it.detail)}</div>` : ''}
           ${it.cmd ? `<span class="wf-cmd">${esc(it.cmd)}</span>` : it.cmdTemplate ? `<span class="wf-cmd">${esc(it.cmdTemplate.replace('{REF}', `<${it.input?.label || 'reference'}>`))}</span>` : ''}</div>
-        <div class="wf-act">${act(it)}</div>
+        <div class="wf-act">${act(it, true)}</div>
         ${it.rows?.length ? `<div class="wf-sub">${it.rows.map((r) => `<div class="wf-row"><span class="ref ref-s">${esc(r.id)}</span><span class="grow">${esc(r.title.slice(0, 70))}${r.title.length > 70 ? '…' : ''}${r.extra ? ` <span class="muted small">· ${esc(r.extra)}</span>` : ''}</span>
           <span class="muted small">${r.done ? '✓ seeded' : 'to do'}</span><button class="${r.done ? '' : 'run'}" data-run="${esc(r.cmd)}" data-item="openspec">${requested?.cmd === r.cmd ? 'Sent ✓' : r.label}</button></div>`).join('')}</div>` : ''}
       </div>`).join('')}</div>`).join('')}`;
@@ -152,6 +149,8 @@ export async function runCommand(cmd) {
 export function init() {
   $('#workflow').addEventListener('click', (e) => {
     const b = e.target.closest('button, .cmd');
+    const row = e.target.closest('.wf-item[data-go]');
+    if (!b && row && !e.target.closest('input, .wf-sub')) return showView(row.dataset.go);
     if (!b) return;
     if (b.dataset.scenario) { wfSet('scenario', b.dataset.scenario); return renderWorkflow(); }
     if (b.dataset.go) return showView(b.dataset.go);
@@ -171,6 +170,7 @@ export function init() {
   });
   $('#workflow').addEventListener('keydown', (e) => {
     if (e.target.matches('input') && e.key === 'Enter') e.target.parentElement.querySelector('button.run')?.click();
+    if (e.target.matches('.wf-item[data-go]') && e.key === 'Enter') showView(e.target.dataset.go);
   });
 
 }

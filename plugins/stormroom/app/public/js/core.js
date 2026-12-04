@@ -9,6 +9,12 @@ export function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&
 export const state = { slug: null, data: null, idx: 0, answers: {}, sent: null, focusText: false , briefChanges: {}, plainMode: false, notesOpen: false };
 
 export const gate = () => state.data?.gate;
+// Nav counts stay muted; attn marks the ones that need you (accent, hot or warn).
+export function setMeta(id, text, attn = '') {
+  const el = $(`#${id}`);
+  el.textContent = text;
+  el.className = `meta${attn && text ? ` attn ${attn}` : ''}`;
+}
 export const VIEWS = ['gate', 'chat', 'workflow', 'overview', 'timeline', 'slices', 'questions', 'glossary', 'plan', 'log'];
 export function parseHash() {
   const [slug, view] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -17,7 +23,10 @@ export function parseHash() {
 export function showView(view, push = true) {
   state.view = VIEWS.includes(view) ? view : 'overview';
   document.querySelectorAll('.view').forEach((el) => el.classList.toggle('on', el.dataset.view === state.view));
-  document.querySelectorAll('.navi').forEach((el) => el.classList.toggle('on', el.dataset.view === state.view));
+  document.querySelectorAll('.navi').forEach((el) => {
+    el.classList.toggle('on', el.dataset.view === state.view);
+    if (el.dataset.view === state.view) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+  });
   document.querySelector('main').classList.toggle('wide', state.view === 'plan');
   if (push && state.slug) history.replaceState(null, '', `#${state.slug}/${state.view}`);
   window.scrollTo(0, 0);

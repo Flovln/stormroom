@@ -1,4 +1,4 @@
-import { $, answered, esc, gate, optionsOf, saveDraft, showView, state } from './core.js';
+import { $, answered, esc, gate, optionsOf, saveDraft, setMeta, showView, state } from './core.js';
 import { act, setProgress, submit } from './gate.js';
 import { cleanMd } from './diff.js';
 import { aggregateBriefChanges, backfillSnaps, changeTotal, chgBar, clearChangeMarks, computeChanges, gotoChange, isBriefSection, loadSnaps, lostCopy, noCopyBar, saveSnaps, secChanges, snaps } from './changes.js';
@@ -131,7 +131,7 @@ export function updatePlanReview(all = false) {
   const done = states.filter((x) => x.s !== 'todo' && x.s !== 'changed').length;
   const briefsDone = planModel.briefs.filter((b) => localReview(b.id, briefHash(b.id)) === 'reviewed').length;
   const pct = Math.round((100 * done) / states.length);
-  $('#planCount').textContent = `${done}/${states.length}`;
+  setMeta('planCount', `${done}/${states.length}`, gate()?.step === 'plan' && done < states.length ? 'hot' : '');
   for (const { sec, q, s: st } of states) {
     const art = $(`#psec-${CSS.escape(sec.num)}`);
     if (!art) continue;
