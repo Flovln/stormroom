@@ -190,7 +190,11 @@ function addComment(slug, body) {
   const brief = body?.brief && /^S\d+$/.test(body.brief) ? body.brief : undefined;
   const list = readComments(dir);
   const n = Math.max(0, ...list.map((c) => Number(String(c.id).slice(1)) || 0)) + 1;
-  const comment = { id: `C${n}`, section, ...(brief && { brief }), kind, quote: String(body?.quote ?? '').trim().slice(0, 600), text, status: 'draft', at: new Date().toISOString() };
+  // prefix/suffix: the text around the quote, so the app can re-find it when the same words appear twice.
+  const around = (v, keepEnd) => (typeof v === 'string' && v.trim() ? (keepEnd ? v.slice(-80) : v.slice(0, 80)) : undefined);
+  const prefix = around(body?.prefix, true);
+  const suffix = around(body?.suffix, false);
+  const comment = { id: `C${n}`, section, ...(brief && { brief }), kind, quote: String(body?.quote ?? '').trim().slice(0, 600), ...(prefix && { prefix }), ...(suffix && { suffix }), text, status: 'draft', at: new Date().toISOString() };
   writeComments(dir, [...list, comment]);
   return comment;
 }

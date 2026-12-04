@@ -83,6 +83,18 @@ describe('gate app server', () => {
     assert.deepEqual(connectors.map((c) => [c.id, c.itemLabel, c.containerLabel, c.itemUrl]), [['jira', 'story', 'epic', null], ['markdown', 'story', 'folder', null]]);
   });
 
+  test('keeps the text around a comment quote, trimmed, so the app can re-anchor it', async () => {
+    const json = { 'content-type': 'application/json' };
+    const long = 'x'.repeat(100);
+    const r = await request('POST', '/api/features/demo/comments', { headers: json, body: { section: '3', quote: 'the cent', prefix: `${long}rounded to`, suffix: `per line${long}`, kind: 'question', text: 'Why?' } });
+    assert.equal(r.status, 200, r.body);
+    const c = JSON.parse(r.body);
+    assert.equal(c.prefix, `${long}rounded to`.slice(-80));
+    assert.equal(c.suffix, `per line${long}`.slice(0, 80));
+    const bare = JSON.parse((await request('POST', '/api/features/demo/comments', { headers: json, body: { section: '3', quote: 'q', prefix: '  ', kind: 'question', text: 'Ok?' } })).body);
+    assert.ok(!('prefix' in bare) && !('suffix' in bare));
+  });
+
   test('refuses a write that is not JSON', async () => {
     assert.equal((await request('POST', '/api/features/demo/message', { headers: { 'content-type': 'text/plain' }, body: { text: 'hi' } })).status, 415);
   });
