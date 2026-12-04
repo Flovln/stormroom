@@ -4,6 +4,7 @@ import { cleanMd } from './diff.js';
 import { aggregateBriefChanges, backfillSnaps, changeTotal, chgBar, clearChangeMarks, computeChanges, gotoChange, isBriefSection, loadSnaps, lostCopy, noCopyBar, saveSnaps, secChanges, snaps } from './changes.js';
 import { docToHtml, renderPendingMermaid } from './doc.js';
 import { commentCount, commentHere, goToComment, orderedComments, renderComments, sendPlanComments } from './comments.js';
+import { briefHtml } from './brief.js';
 import { pushBack } from './back.js';
 import { applyPlanLayout, downloadPng, planSpy, scheduleFit } from './layout.js';
 import { rich } from './overview.js';
@@ -106,9 +107,9 @@ export function renderPlan() {
       ? planModel.briefs.map((b) => `<details class="brief" id="brief-${esc(b.id)}" data-brief="${esc(b.id)}" ${state.briefChanges[b.id] ? 'open' : ''}>
           <summary><span class="ref ref-s">${esc(b.id)}</span><span class="btitle">${rich(b.title)}</span>
             ${state.briefChanges[b.id] ? `<span class="chg">↻ ${changeTotal(state.briefChanges[b.id])} change${changeTotal(state.briefChanges[b.id]) === 1 ? '' : 's'}</span>` : ''}
-            ${b.chips.map((c) => `<span class="chip small">${rich(c)}</span>`).join('')}
+            ${b.chips.map((c) => (/^Repos:/.test(c) ? `<span class="brepos">${rich(c)}</span>` : `<span class="chip small">${rich(c)}</span>`)).join('')}
             <button class="btick" data-btick="${esc(b.id)}">Mark reviewed</button></summary>
-          <div class="bbody doc">${state.briefChanges[b.id] ? chgBar(state.briefChanges[b.id]) : lostCopy(b.id, hashMd(b.md)) && !secChanges[planModel.sections.find(isBriefSection)?.num] ? noCopyBar() : ''}${docToHtml(b.md, state.briefChanges[b.id]?.marks)}</div></details>`).join('')
+          <div class="bbody doc">${state.briefChanges[b.id] ? chgBar(state.briefChanges[b.id]) : lostCopy(b.id, hashMd(b.md)) && !secChanges[planModel.sections.find(isBriefSection)?.num] ? noCopyBar() : ''}${state.briefChanges[b.id] ? docToHtml(b.md, state.briefChanges[b.id].marks) : briefHtml(b.md)}</div></details>`).join('')
       : `<div class="doc">${docToHtml(sec.md, secChanges[sec.num]?.marks)}</div>`;
     const v = verifyCount(sec.md);
     return `<article class="psec" id="psec-${esc(sec.num)}" data-sec="${esc(sec.num)}">

@@ -1,5 +1,5 @@
 import { $, answered, esc, gate, optionsOf, setMeta, state } from './core.js';
-import { parseSlices, sectionOf, statusClass } from './board.js';
+import { parseSlices, renderSlices, sectionOf, statusClass } from './board.js';
 import { boardTitle, filled, fmtTokens, isOut, parseDecisions, parseRuns, parseTable, rich } from './overview.js';
 import { copyText, openQuestions, openRef, slackText } from './drawer.js';
 import { openViewer } from './viewer.js';
@@ -151,6 +151,12 @@ export function init() {
 
   $('#glossarySearch').addEventListener('input', renderGlossary);
 
+  $('#sliceStatuses').addEventListener('click', (e) => {
+    const f = e.target.closest('[data-filter]')?.dataset.filter;
+    if (!f) return;
+    state.sliceFilter = state.sliceFilter === f ? null : f;
+    renderSlices(state.data?.board || '');
+  });
   $('#graphToggle').addEventListener('click', () => {
     const box = $('#sliceGraph');
     box.hidden = !box.hidden;

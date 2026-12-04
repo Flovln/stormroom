@@ -1,6 +1,7 @@
 import { $, esc, state } from './core.js';
 import { planTracking, trackerLink } from './doc.js';
 import { rich } from './overview.js';
+import { briefStory, countOf, rulesHtml } from './brief.js';
 
 export function sectionOf(md, title) {
   const start = md.search(new RegExp(`^## ${title}\\b`, 'm'));
@@ -49,13 +50,16 @@ export function statusClass(status) {
 }
 
 export function renderSlices(md) {
-  const slices = parseSlices(md);
+  const all = parseSlices(md);
   const tracking = planTracking(state.data?.plan);
   const open = new Set([...document.querySelectorAll('.slice[open]')].map((d) => d.dataset.id));
-  const counts = slices.reduce((acc, s) => ((acc[s.status] = (acc[s.status] || 0) + 1), acc), {});
-  $('#sliceCount').textContent = slices.length ? `${slices.length}` : 'none yet';
+  const counts = all.reduce((acc, s) => ((acc[s.status] = (acc[s.status] || 0) + 1), acc), {});
+  if (!counts[state.sliceFilter]) state.sliceFilter = null;
+  const slices = state.sliceFilter ? all.filter((s) => s.status === state.sliceFilter) : all;
+  $('#sliceCount').textContent = all.length ? `${all.length}` : 'none yet';
+  $('#sliceStatuses').classList.toggle('filtering', !!state.sliceFilter);
   $('#sliceStatuses').innerHTML = Object.entries(counts)
-    .map(([status, n]) => `<span class="status ${statusClass(status)}">${esc(status)} ${n}</span>`).join('');
+    .map(([status, n]) => `<button class="status ${statusClass(status)} ${state.sliceFilter === status ? 'on' : ''}" data-filter="${esc(status)}" aria-pressed="${state.sliceFilter === status}" title="Show only ${esc(status)}">${esc(status)} ${n}</button>`).join('');
   $('#slices').innerHTML = slices.map((s) => {
     const repos = (s.fields.repos || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
     const depends = (s.fields['depends on'] || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
@@ -64,13 +68,14 @@ export function renderSlices(md) {
     const track = tracking.get(s.id) || {};
     const keys = `${(track.items || []).map((i) => ` ${trackerLink(i)}`).join('')}${track.openspec ? ` <span class="muted small">OpenSpec: ${esc(track.openspec)}</span>` : ''}`;
     return `<details class="slice" data-id="${esc(s.id)}" ${open.has(s.id) ? 'open' : ''}>
-      <summary><span class="sid">${esc(s.id)}</span><span class="status ${statusClass(s.status)}">${esc(s.status)}</span>
+      <summary><span class="sid">${esc(s.id)}</span>${s.status === 'READY' ? '' : `<span class="status ${statusClass(s.status)}">${esc(s.status)}</span>`}
         <span class="stitle">${rich(s.title)}${keys}</span><span class="smeta">${rich(meta)}</span></summary>
       <div class="sbody">
-        ${s.reason ? `<p><strong>Status:</strong> ${esc(s.status)} · ${rich(s.reason)}</p>` : ''}
-        ${['path', 'repos', 'client'].filter((k) => s.fields[k]).map((k) => `<p><strong>${k[0].toUpperCase() + k.slice(1)}:</strong> ${rich(s.fields[k])}</p>`).join('')}
-        <ol>${s.rules.map((r) => `<li><strong>${esc(r.id)}</strong> ${rich(r.text)}
-          <ul>${r.examples.map((e) => `<li>${e.mark} <strong>${esc(e.id)}</strong> ${rich(e.text)}</li>`).join('')}</ul></li>`).join('')}</ol>
+        ${s.reason ? `<div class="callout"><strong>${esc(s.status)}</strong> · ${rich(s.reason)}</div>` : ''}
+        ${briefStory(s.id) ? `<div class="bsec story"><h5>User story</h5><p class="lead">${rich(briefStory(s.id))}</p></div>` : ''}
+        ${s.rules.length ? `<div class="bsec ac"><h5>Rules <span class="muted">· ${countOf(s.rules.length, 'rule')} · ${countOf(s.rules.reduce((n, r) => n + r.examples.length, 0), 'example')}</span></h5>${rulesHtml(s.rules)}</div>` : ''}
+        <div class="bsec"><div class="sfacts">${[['Repos', s.fields.repos], ['Client', s.fields.client]].filter(([, v]) => v).map(([k, v]) => `<span>${k} <strong>${rich(v)}</strong></span>`).join('')}</div>
+        ${s.fields.path ? `<details class="more"><summary>Event path · ${s.fields.path.split('→').length} steps</summary><div class="flowline">${rich(s.fields.path)}</div></details>` : ''}</div>
         ${s.handoff ? `<p class="hint">Hand-off: ${rich(s.handoff)}</p>` : ''}
       </div></details>`;
   }).join('');
