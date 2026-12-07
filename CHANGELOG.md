@@ -16,6 +16,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Changed
 
+- No agent pins a model any more: the `stormer` and `archaeologist` ran on Sonnet, and now follow your session's model (or your default subagent model) like the others. To keep Sonnet for them, set it under `agents` in the config.
 - Gate app: SVG nav icons, a type scale, counts highlighted only when they need you, plan view options in a View menu, lighter tables whose long cells break into clauses, and nested bullets on the overview.
 
 ## [0.1.0] - 2026-10-31

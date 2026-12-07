@@ -1,7 +1,6 @@
 ---
 name: stormer
 description: Event Storming participant for the exploration step. Reads a PRD through one lens (business or edge) and writes candidate domain events, actors and open questions to one report file.
-model: sonnet
 tools: Read, Write, Glob
 ---
 

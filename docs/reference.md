@@ -19,11 +19,13 @@ Started by the commands, never by you. Each one starts with no context and gets 
 
 | Agent | Tools | Model | What it does |
 |---|---|---|---|
-| `stormroom:archaeologist` | Read, Write, Grep, Glob | sonnet | Reverse Event Storming on one repo. Reads the code behind a scoped flow and writes the existing events, commands, aggregates, invariants, policies, read models, external systems and terms to one report file, with file:line evidence. |
+| `stormroom:archaeologist` | Read, Write, Grep, Glob | session default | Reverse Event Storming on one repo. Reads the code behind a scoped flow and writes the existing events, commands, aggregates, invariants, policies, read models, external systems and terms to one report file, with file:line evidence. |
 | `stormroom:challenger` | Read, Write, Glob | session default | Adversarial review of an Event Storming board before hand-off. Finds gaps, smells and missing paths with fresh eyes, and writes findings with proposed fixes to one report file. |
 | `stormroom:modeler` | Read, Write, Edit, Glob | session default | Event Storming modeler. Turns agent reports and user decisions into the board (timeline, process, aggregates, contexts, slices, example maps), one step per call. |
 | `stormroom:planner` | Read, Write, Edit, Grep, Glob, Skill | session default | Writes a self-contained technical plan (high-level design plus one brief per slice) from a finished Event Storming board, raising technical decisions as gate questions. One step per call. |
-| `stormroom:stormer` | Read, Write, Glob | sonnet | Event Storming participant for the exploration step. Reads a PRD through one lens (business or edge) and writes candidate domain events, actors and open questions to one report file. |
+| `stormroom:stormer` | Read, Write, Glob | session default | Event Storming participant for the exploration step. Reads a PRD through one lens (business or edge) and writes candidate domain events, actors and open questions to one report file. |
+
+Each agent follows your session's model (or your default subagent model); set one per agent with `agents` in the [configuration](configuration.md).
 
 ## Connectors
 

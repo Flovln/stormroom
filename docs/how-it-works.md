@@ -24,6 +24,8 @@ flowchart TD
 
 Every answer becomes a decision `D<n>` in `log.md`, and the next `modeler` run applies it. Agents start with no context: the orchestrating command passes them paths, and they read and write the board, which keeps the main session small.
 
+Every agent runs on your session's model, or on your default subagent model when you have one. To pick one per agent, set `agents` in the [configuration](configuration.md): `"agents": { "archaeologist": { "model": "sonnet" } }`. The `stormer` and `archaeologist` are good candidates for a faster, cheaper model: they gather raw material in parallel (candidate events from the PRD, what the code already does), and the archaeologists can read a lot of code. The judgment comes after them, from the `modeler`, the `challenger` and the `planner`.
+
 ## Files
 
 Boards live in the configured folder (`docs/discovery` by default, see [configuration](configuration.md)):

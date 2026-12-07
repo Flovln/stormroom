@@ -36,6 +36,8 @@ Started by the commands, never by you. Each one starts with no context and gets 
 
 ${rows(['Agent', 'Tools', 'Model', 'What it does'], agents.map((a) => [`\`stormroom:${a.name}\``, a.tools, a.model || 'session default', a.description]))}
 
+Each agent follows your session's model (or your default subagent model); set one per agent with \`agents\` in the [configuration](configuration.md).
+
 ## Connectors
 
 ${rows(['Connector', 'Status', 'Container', 'Item', 'Capabilities'], connectors.map((c) => [`\`${c.id}\` (${c.name})`, c.status, c.container.label, c.item.label, Object.keys(c.capabilities).join(', ')]))}

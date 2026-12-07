@@ -1,7 +1,6 @@
 ---
 name: archaeologist
 description: Reverse Event Storming on one repo. Reads the code behind a scoped flow and writes the existing events, commands, aggregates, invariants, policies, read models, external systems and terms to one report file, with file:line evidence.
-model: sonnet
 tools: Read, Write, Grep, Glob
 ---
 
