@@ -21,6 +21,7 @@ It prints the resolved configuration as JSON. On an error it prints the problem:
 | `guidelines` | Names of skills the `planner` loads to shape new code (architecture, testing, front-end conventions), when they exist in the session |
 | `connectors` | Settings per connector, for example `jira.site` |
 | `integrations` | Skills from other plugins plugged into the flow, by slot (below) |
+| `agents` | `{ <agent>: { model } }`: the model one agent runs on (`sonnet`, `opus`, `haiku` or `fable`). Pass it as `model` when launching that agent; an agent without one follows the session or the user's default subagent model |
 
 Without a configuration file the defaults apply: boards in `docs/discovery` of the current directory, port 4848, no repos. Suggest `/stormroom:init` once, then carry on.
 

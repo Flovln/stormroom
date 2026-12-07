@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadConfig, validate, ConfigError, DEFAULTS, SCHEMA_VERSION, INTEGRATION_SLOTS } from '../plugins/stormroom/app/lib/config.mjs';
+import { loadConfig, validate, ConfigError, DEFAULTS, SCHEMA_VERSION, INTEGRATION_SLOTS, AGENTS, MODELS } from '../plugins/stormroom/app/lib/config.mjs';
 
 function sandbox() {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stormroom-')));
@@ -25,6 +25,7 @@ test('without a config file, defaults apply and paths resolve against the workin
     assert.equal(c.port, DEFAULTS.port);
     assert.equal(c.url, `http://127.0.0.1:${DEFAULTS.port}`);
     assert.deepEqual(c.repos, []);
+    assert.deepEqual(c.agents, {});
   } finally { s.clean(); }
 });
 
@@ -113,4 +114,23 @@ test('integrations map known slots to skill names', () => {
   assert.equal(problems.length, 2);
   assert.ok(problems[0].includes('must name a skill'));
   assert.ok(problems[1].includes(INTEGRATION_SLOTS.join(', ')));
+});
+
+test('agents pick a model per agent; unset ones follow the session', () => {
+  const s = sandbox();
+  try {
+    s.write('.stormroom/config.json', { agents: { archaeologist: { model: 'sonnet' }, modeler: {} } });
+    assert.deepEqual(loadConfig({ cwd: s.dir, env: {}, home: s.home }).agents, { archaeologist: { model: 'sonnet' } });
+    assert.deepEqual(validate({ agents: { scribe: { model: 'opus' }, stormer: { model: 'gpt' }, planner: 'opus' } }), [
+      `agents.scribe is not an agent (${AGENTS.join(', ')})`,
+      `agents.stormer.model must be one of ${MODELS.join(', ')}`,
+      'agents.planner must be an object',
+    ]);
+    assert.deepEqual(validate({ agents: [] }), ['agents must be an object']);
+  } finally { s.clean(); }
+});
+
+test('the agents the config accepts are the plugin\'s agents', () => {
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '../plugins/stormroom/agents');
+  assert.deepEqual(fs.readdirSync(dir).map((f) => f.replace(/\.md$/, '')).sort(), [...AGENTS].sort());
 });

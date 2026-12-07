@@ -6,6 +6,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 
+- `agents` in `.stormroom/config.json` sets the model one agent runs on, for example `"agents": { "archaeologist": { "model": "sonnet" } }`.
+
 - Gate app: plan comments sit on the text they quote, highlighted with a pin in the margin; threads open in a popover, a Comments panel (<kbd>M</kbd>) lists and filters them all, and <kbd>]</kbd> / <kbd>[</kbd> step through them. <kbd>C</kbd> comments on the paragraph you are reading.
 - Gate app: a Back pill (and <kbd>⌫</kbd>) returns to where you were after jumping from the outline, a change or a comment.
 - Gate app: a connection pill in the nav (click to copy the listen command), optional desktop notifications when it is your turn, and a tab title and favicon that show the session state.

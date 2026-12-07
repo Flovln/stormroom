@@ -86,6 +86,6 @@ Say `idle` with that closing summary, then listen (channel.md). The user enters 
 
 Agents start with no context. A brief holds: the absolute paths of the board, the PRD, the shared glossary, `work/settings.json` and `notation.md`; the output file for report agents (`work/<agent>-<lens or repo>.md`) or the gate file for `modeler` and `challenger`; the step or lens; the scope noted so far. Leave your own conclusions out.
 
-Subagent types: `stormroom:stormer`, `stormroom:archaeologist`, `stormroom:modeler`, `stormroom:challenger`.
+Subagent types: `stormroom:stormer`, `stormroom:archaeologist`, `stormroom:modeler`, `stormroom:challenger`. Launch each agent with `model` set to `agents.<name>.model` from the settings when one is set (settings.md); otherwise leave `model` out, so the agent follows the session or the user's default subagent model.
 
 Step statuses in `board.md`: `PENDING`, `AWAITING ANSWERS`, `DONE`.

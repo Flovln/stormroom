@@ -9,7 +9,7 @@ argument-hint: <feature-slug>
 
 You orchestrate the technical plan for a feature whose Event Storming board is done. The `planner` agent writes the plan; the user decides at one gate. Keep your context small: pass paths, read only Status lines.
 
-Settings: [../storm/references/settings.md](../storm/references/settings.md), resolved first; write them to `<board>/work/settings.json` for the agents. Gate procedure, log format and agent briefs: the Gate, Log and Agent briefs sections of [../storm/SKILL.md](../storm/SKILL.md). Gate file format: [../storm/references/notation.md](../storm/references/notation.md).
+Settings: [../storm/references/settings.md](../storm/references/settings.md), resolved first; write them to `<board>/work/settings.json` for the agents. Gate procedure, log format, agent briefs and agent models: the Gate, Log and Agent briefs sections of [../storm/SKILL.md](../storm/SKILL.md). Gate file format: [../storm/references/notation.md](../storm/references/notation.md).
 
 The **plan** is `<discovery>/<feature>/tech-plan.md`. It must read on its own: it is published to Jira, Confluence or OpenSpec, where the board, glossary and log are not available.
 

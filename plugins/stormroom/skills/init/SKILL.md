@@ -29,7 +29,8 @@ Output style: terse and direct, no preamble or recap.
      "guidelines": [],
      "integrations": {},
      "app": { "port": 4848 },
-     "connectors": {}
+     "connectors": {},
+     "agents": {}
    }
    ```
 

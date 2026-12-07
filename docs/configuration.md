@@ -13,7 +13,8 @@ Everything project-specific lives in `.stormroom/config.json`, never in the plug
   "guidelines": ["my-team:backend-architecture"],
   "integrations": { "prdReview": "mattpocock-skills:grilling" },
   "app": { "port": 4848 },
-  "connectors": { "jira": { "site": "your-org.atlassian.net" } }
+  "connectors": { "jira": { "site": "your-org.atlassian.net" } },
+  "agents": { "archaeologist": { "model": "sonnet" } }
 }
 ```
 
@@ -26,6 +27,7 @@ Everything project-specific lives in `.stormroom/config.json`, never in the plug
 | `integrations` | Skills from other plugins plugged into the flow (below) |
 | `app.port` | Port of the gate app |
 | `connectors` | Settings per connector, for example `jira.site` |
+| `agents` | The model one agent runs on: `sonnet`, `opus`, `haiku` or `fable`, per agent (`archaeologist`, `challenger`, `modeler`, `planner`, `stormer`). Unset, an agent follows your session's model, or your default subagent model when you have one |
 
 Relative paths resolve against the folder that holds `.stormroom/`. `~` means your home folder.
 

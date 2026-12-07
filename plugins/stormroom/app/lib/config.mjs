@@ -1,5 +1,5 @@
 // Project configuration for stormroom: where boards live, which repos a feature touches,
-// the port of the gate app and per-connector settings. No dependencies.
+// the port of the gate app, per-connector settings and per-agent models. No dependencies.
 //
 // A config file is found by walking up from the working directory to the first
 // `.stormroom/config.json`, then `~/.config/stormroom/config.json`. Without one, defaults apply.
@@ -12,6 +12,9 @@ export const CONFIG_DIR = '.stormroom';
 export const CONFIG_FILE = 'config.json';
 export const DEFAULTS = { discoveryRoot: 'docs/discovery', port: 4848 };
 export const INTEGRATION_SLOTS = ['prdReview', 'domainDocs', 'productQuestions', 'implementation'];
+export const AGENTS = ['archaeologist', 'challenger', 'modeler', 'planner', 'stormer'];
+// The model aliases Claude Code accepts when it starts a subagent. Unset, an agent follows the session.
+export const MODELS = ['sonnet', 'opus', 'haiku', 'fable'];
 
 const REPO_NAME = /^[a-z0-9][a-z0-9._-]*$/i;
 
@@ -82,6 +85,16 @@ export function validate(raw) {
       }
     }
   }
+  if (raw.agents !== undefined) {
+    if (!isObject(raw.agents)) problems.push('agents must be an object');
+    else {
+      for (const [name, a] of Object.entries(raw.agents)) {
+        if (!AGENTS.includes(name)) problems.push(`agents.${name} is not an agent (${AGENTS.join(', ')})`);
+        else if (!isObject(a)) problems.push(`agents.${name} must be an object`);
+        else if (a.model !== undefined && !MODELS.includes(a.model)) problems.push(`agents.${name}.model must be one of ${MODELS.join(', ')}`);
+      }
+    }
+  }
   return problems;
 }
 
@@ -120,5 +133,6 @@ export function loadConfig({ cwd = process.cwd(), env = process.env, home = os.h
     guidelines: raw.guidelines || [],
     connectors: raw.connectors || {},
     integrations: raw.integrations || {},
+    agents: Object.fromEntries(Object.entries(raw.agents || {}).filter(([, a]) => a.model).map(([name, a]) => [name, { model: a.model }])),
   };
 }
