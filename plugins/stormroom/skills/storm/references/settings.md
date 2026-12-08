@@ -20,6 +20,7 @@ It prints the resolved configuration as JSON. On an error it prints the problem:
 | `repos` | `[{ name, path, description, hints }]`: repos a feature may touch. Propose them at Step 0 of `storm`; `hints` tell the `archaeologist` where to start reading |
 | `guidelines` | Names of skills the `planner` loads to shape new code (architecture, testing, front-end conventions), when they exist in the session |
 | `connectors` | Settings per connector, for example `jira.site` |
+| `domainDocs` | `{ destination }`: where the `domainDocs` integration writes the glossary and ADRs, an absolute folder or a URL (a Confluence or Notion page, for example). Never inside a repo; default `<discovery>/domain-docs` |
 | `integrations` | Skills from other plugins plugged into the flow, by slot (below) |
 | `agents` | `{ <agent>: { model } }`: the model one agent runs on (`sonnet`, `opus`, `haiku` or `fable`). Pass it as `model` when launching that agent; an agent without one follows the session or the user's default subagent model |
 
@@ -32,7 +33,7 @@ A slot names a skill from another plugin that takes over one step of the flow. W
 | Slot | When | Built in | For example (mattpocock-skills) |
 |---|---|---|---|
 | `prdReview` | `storm` Step 0, before any agent runs | none: the session starts from the PRD as written | `mattpocock-skills:grilling` interviews you on the PRD's gaps |
-| `domainDocs` | `storm` Step 4, after finalize | the shared glossary in `<discovery>/glossary.md` | `mattpocock-skills:domain-modeling` writes the settled terms to the repo's `GLOSSARY.md` and the key decisions as ADRs |
+| `domainDocs` | `storm` Step 4, after finalize | the shared glossary in `<discovery>/glossary.md` | `mattpocock-skills:domain-modeling` writes the settled terms and the key decisions as ADRs to `domainDocs.destination` |
 | `productQuestions` | `storm` Step 4, when questions remain for Product | the Product gate's "Copy for Slack / email" | `mattpocock-skills:to-questionnaire` turns them into a questionnaire |
 | `implementation` | `plan` close | `to-openspec` and `publish` | `mattpocock-skills:tdd` builds one slice brief test-first |
 

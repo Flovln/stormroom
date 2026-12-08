@@ -25,6 +25,7 @@ test('without a config file, defaults apply and paths resolve against the workin
     assert.equal(c.port, DEFAULTS.port);
     assert.equal(c.url, `http://127.0.0.1:${DEFAULTS.port}`);
     assert.deepEqual(c.repos, []);
+    assert.deepEqual(c.domainDocs, { destination: path.join(s.dir, DEFAULTS.discoveryRoot, DEFAULTS.domainDocsFolder) });
     assert.deepEqual(c.agents, {});
   } finally { s.clean(); }
 });
@@ -114,6 +115,21 @@ test('integrations map known slots to skill names', () => {
   assert.equal(problems.length, 2);
   assert.ok(problems[0].includes('must name a skill'));
   assert.ok(problems[1].includes(INTEGRATION_SLOTS.join(', ')));
+});
+
+test('domain docs go to a folder or a URL, never inside a repo', () => {
+  const s = sandbox();
+  try {
+    s.write('.stormroom/config.json', { repos: [{ name: 'api', path: 'api' }], domainDocs: { destination: '~/docs/bank' } });
+    assert.equal(loadConfig({ cwd: s.dir, env: {}, home: s.home }).domainDocs.destination, path.join(s.home, 'docs/bank'));
+    const page = 'https://your-org.atlassian.net/wiki/spaces/ENG/pages/1';
+    s.write('.stormroom/config.json', { domainDocs: { destination: page } });
+    assert.equal(loadConfig({ cwd: s.dir, env: {}, home: s.home }).domainDocs.destination, page);
+    s.write('.stormroom/config.json', { repos: [{ name: 'api', path: 'api' }], domainDocs: { destination: 'api/docs' } });
+    assert.throws(() => loadConfig({ cwd: s.dir, env: {}, home: s.home }), /inside the repo "api"/);
+    assert.deepEqual(validate({ domainDocs: { destination: '' } }), ['domainDocs.destination must be a folder path or a URL']);
+    assert.deepEqual(validate({ domainDocs: 'docs' }), ['domainDocs must be an object']);
+  } finally { s.clean(); }
 });
 
 test('agents pick a model per agent; unset ones follow the session', () => {

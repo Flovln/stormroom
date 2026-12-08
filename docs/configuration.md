@@ -11,7 +11,8 @@ Everything project-specific lives in `.stormroom/config.json`, never in the plug
     { "name": "web", "path": "../web", "description": "React front end" }
   ],
   "guidelines": ["my-team:backend-architecture"],
-  "integrations": { "prdReview": "mattpocock-skills:grilling" },
+  "integrations": { "prdReview": "mattpocock-skills:grilling", "domainDocs": "mattpocock-skills:domain-modeling" },
+  "domainDocs": { "destination": "~/team-docs/online-bank" },
   "app": { "port": 4848 },
   "connectors": { "jira": { "site": "your-org.atlassian.net" } },
   "agents": { "archaeologist": { "model": "sonnet" } }
@@ -25,6 +26,7 @@ Everything project-specific lives in `.stormroom/config.json`, never in the plug
 | `repos` | Repos a feature may touch: `name`, `path`, optional `description` and `hints` (where the `archaeologist` should start reading). A greenfield repo's path may not exist yet |
 | `guidelines` | Skills the `planner` loads to shape new code, such as your architecture or testing conventions. Without any, it falls back to SOLID and Domain-Driven Design |
 | `integrations` | Skills from other plugins plugged into the flow (below) |
+| `domainDocs.destination` | Where the `domainDocs` integration writes the glossary and ADRs: a folder or a page URL (Confluence, Notion). Default `<discoveryRoot>/domain-docs`. A folder inside one of the `repos` is refused: domain docs are documentation, not code |
 | `app.port` | Port of the gate app |
 | `connectors` | Settings per connector, for example `jira.site` |
 | `agents` | The model one agent runs on: `sonnet`, `opus`, `haiku` or `fable`, per agent (`archaeologist`, `challenger`, `modeler`, `planner`, `stormer`). Unset, an agent follows your session's model, or your default subagent model when you have one |
@@ -47,7 +49,7 @@ A slot names a skill from another plugin that takes over one step. Unset, or not
 | Slot | When | Built in | mattpocock-skills |
 |---|---|---|---|
 | `prdReview` | Before any agent runs | none | `mattpocock-skills:grilling` interviews you on the PRD's gaps |
-| `domainDocs` | After finalize | the shared glossary | `mattpocock-skills:domain-modeling` writes the terms to the repo's `GLOSSARY.md` and the key decisions as ADRs |
+| `domainDocs` | After finalize | the shared glossary | `mattpocock-skills:domain-modeling` writes the terms and the key decisions as ADRs to `domainDocs.destination`, never into a repo |
 | `productQuestions` | When questions remain for Product | "Copy for Slack / email" | `mattpocock-skills:to-questionnaire` turns them into a questionnaire |
 | `implementation` | After the plan | `to-openspec`, `publish` | `mattpocock-skills:tdd` builds one slice brief test-first |
 
