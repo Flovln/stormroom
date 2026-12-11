@@ -78,7 +78,7 @@ Applies to you and to every brief you write. Terse and direct: tables and bullet
 
 # Step 4: Finalize
 
-`modeler` with step `finalize`. It writes a Product gate (`step` `product`) holding the questions still owned by Product, if any. Then run the `domainDocs` integration when it is set, with the glossary and the board. Don't wait on the Product gate: close with the slices `READY` and `BLOCKED`, the Product gate link (and the `productQuestions` integration as a way to send those questions, when it is set), and the next command, `/stormroom:plan <feature>`.
+`modeler` with step `finalize`. It writes a Product gate (`step` `product`) holding the questions still owned by Product, if any. Then run the `domainDocs` integration when it is set, with the glossary, the board and `domainDocs.destination`. Tell the skill to write the settled terms and ADRs there, never into a repo: it keeps its own rules for what to write and how, not its file paths. A folder is created when the first file is written; a URL is written with that service's tools in the session, and when none is available, write to `<discovery>/domain-docs` and say so. Don't wait on the Product gate: close with the slices `READY` and `BLOCKED`, the Product gate link (and the `productQuestions` integration as a way to send those questions, when it is set), and the next command, `/stormroom:plan <feature>`.
 
 Say `idle` with that closing summary, then listen (channel.md). The user enters Product's answers in the app whenever they arrive, then reruns this command, or asks in the app; resume reruns `finalize`.
 

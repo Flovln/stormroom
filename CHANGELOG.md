@@ -7,6 +7,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ### Added
 
 - `agents` in `.stormroom/config.json` sets the model one agent runs on, for example `"agents": { "archaeologist": { "model": "sonnet" } }`.
+- `domainDocs.destination` in `.stormroom/config.json` says where the `domainDocs` integration writes the glossary and ADRs: a folder or a page URL such as Confluence. `/stormroom:init` asks for it when the slot is set.
 
 - Gate app: plan comments sit on the text they quote, highlighted with a pin in the margin; threads open in a popover, a Comments panel (<kbd>M</kbd>) lists and filters them all, and <kbd>]</kbd> / <kbd>[</kbd> step through them. <kbd>C</kbd> comments on the paragraph you are reading.
 - Gate app: a Back pill (and <kbd>⌫</kbd>) returns to where you were after jumping from the outline, a change or a comment.
@@ -16,6 +17,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Changed
 
+- The `domainDocs` integration no longer writes into a repo: `mattpocock-skills:domain-modeling` used to create `GLOSSARY.md` and `docs/adr/` in the repo; it now writes to `domainDocs.destination`, by default `<discoveryRoot>/domain-docs`. A destination inside one of the configured repos is refused. To migrate, move an existing `GLOSSARY.md` and `docs/adr/` to the destination.
 - No agent pins a model any more: the `stormer` and `archaeologist` ran on Sonnet, and now follow your session's model (or your default subagent model) like the others. To keep Sonnet for them, set it under `agents` in the config.
 - Gate app: SVG nav icons, a type scale, counts highlighted only when they need you, plan view options in a View menu, lighter tables whose long cells break into clauses, and nested bullets on the overview.
 

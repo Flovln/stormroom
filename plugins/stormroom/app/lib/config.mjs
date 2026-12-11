@@ -1,5 +1,6 @@
 // Project configuration for stormroom: where boards live, which repos a feature touches,
-// the port of the gate app, per-connector settings and per-agent models. No dependencies.
+// where domain docs go, the port of the gate app, per-connector settings and per-agent models.
+// No dependencies.
 //
 // A config file is found by walking up from the working directory to the first
 // `.stormroom/config.json`, then `~/.config/stormroom/config.json`. Without one, defaults apply.
@@ -10,13 +11,15 @@ import path from 'node:path';
 export const SCHEMA_VERSION = 1;
 export const CONFIG_DIR = '.stormroom';
 export const CONFIG_FILE = 'config.json';
-export const DEFAULTS = { discoveryRoot: 'docs/discovery', port: 4848 };
+export const DEFAULTS = { discoveryRoot: 'docs/discovery', domainDocsFolder: 'domain-docs', port: 4848 };
 export const INTEGRATION_SLOTS = ['prdReview', 'domainDocs', 'productQuestions', 'implementation'];
 export const AGENTS = ['archaeologist', 'challenger', 'modeler', 'planner', 'stormer'];
 // The model aliases Claude Code accepts when it starts a subagent. Unset, an agent follows the session.
 export const MODELS = ['sonnet', 'opus', 'haiku', 'fable'];
 
 const REPO_NAME = /^[a-z0-9][a-z0-9._-]*$/i;
+// A destination with a scheme (https://, confluence://) is a page or space a tool writes to, not a folder.
+const URL_LIKE = /^[a-z][a-z0-9+.-]*:\/\//i;
 
 export class ConfigError extends Error {
   constructor(problems, file) {
@@ -76,6 +79,12 @@ export function validate(raw) {
     problems.push('guidelines must be an array of skill names');
   }
   if (raw.connectors !== undefined && !isObject(raw.connectors)) problems.push('connectors must be an object');
+  if (raw.domainDocs !== undefined) {
+    if (!isObject(raw.domainDocs)) problems.push('domainDocs must be an object');
+    else if (raw.domainDocs.destination !== undefined && (typeof raw.domainDocs.destination !== 'string' || !raw.domainDocs.destination.trim())) {
+      problems.push('domainDocs.destination must be a folder path or a URL');
+    }
+  }
   if (raw.integrations !== undefined) {
     if (!isObject(raw.integrations)) problems.push('integrations must be an object');
     else {
@@ -97,6 +106,11 @@ export function validate(raw) {
   }
   return problems;
 }
+
+const isInside = (child, parent) => {
+  const rel = path.relative(parent, child);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+};
 
 const expandHome = (p, home) => (p === '~' ? home : p.startsWith('~/') ? path.join(home, p.slice(2)) : p);
 
@@ -121,6 +135,17 @@ export function loadConfig({ cwd = process.cwd(), env = process.env, home = os.h
   const discoveryRoot = env.STORMROOM_DISCOVERY_ROOT
     ? path.resolve(cwd, expandHome(env.STORMROOM_DISCOVERY_ROOT, home))
     : resolve(raw.discoveryRoot || DEFAULTS.discoveryRoot);
+  const repos = (raw.repos || []).map((r) => ({ name: r.name, path: resolve(r.path), description: r.description || '', hints: r.hints || '' }));
+
+  // Domain docs (glossary, ADRs) are documentation, not code: they never go into a repo.
+  const destination = raw.domainDocs?.destination;
+  const domainDocs = {
+    destination: !destination ? path.join(discoveryRoot, DEFAULTS.domainDocsFolder) : URL_LIKE.test(destination) ? destination : resolve(destination),
+  };
+  if (destination && !URL_LIKE.test(destination)) {
+    const repo = repos.find((r) => isInside(domainDocs.destination, r.path));
+    if (repo) throw new ConfigError([`domainDocs.destination is inside the repo "${repo.name}": domain docs stay outside the repos`], file);
+  }
 
   return {
     configPath: file,
@@ -129,7 +154,8 @@ export function loadConfig({ cwd = process.cwd(), env = process.env, home = os.h
     discoveryRoot,
     port,
     url: `http://127.0.0.1:${port}`,
-    repos: (raw.repos || []).map((r) => ({ name: r.name, path: resolve(r.path), description: r.description || '', hints: r.hints || '' })),
+    repos,
+    domainDocs,
     guidelines: raw.guidelines || [],
     connectors: raw.connectors || {},
     integrations: raw.integrations || {},

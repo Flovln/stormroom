@@ -52,7 +52,7 @@ Browse the [PRD](examples/online-bank/prd.md), the [board](examples/online-bank/
 
 ## Integrations
 
-Skills from other plugins can take over a step: interview you on the PRD before the session starts, write the glossary and ADRs into your repo, turn Product's questions into a questionnaire, build a slice test-first. [mattpocock-skills](https://github.com/mattpocock/skills) fits every slot, and `/stormroom:init` offers it as a preset. See [configuration](docs/configuration.md#integrations).
+Skills from other plugins can take over a step: interview you on the PRD before the session starts, write the glossary and ADRs where your team keeps its docs, turn Product's questions into a questionnaire, build a slice test-first. [mattpocock-skills](https://github.com/mattpocock/skills) fits every slot, and `/stormroom:init` offers it as a preset. See [configuration](docs/configuration.md#integrations).
 
 Trackers plug in the same way: a connector is a manifest and a short adapter. Jira and markdown files are bundled; [write your own](docs/connectors.md) for Linear, GitHub Issues or anything with an MCP server.
 
